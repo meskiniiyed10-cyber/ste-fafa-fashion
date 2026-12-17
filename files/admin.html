@@ -46,6 +46,13 @@ textarea{min-height:4.2rem;resize:vertical}
 details>summary{cursor:pointer;font-weight:700}
 #toast{position:fixed;inset-inline:1rem;inset-block-end:1rem;max-width:520px;margin-inline:auto;background:var(--teal);color:#fff;padding:.8rem 1rem;border-radius:3px;z-index:9}
 #toast.err{background:var(--red)}
+.pv{position:relative;width:76px;font-size:.78rem;text-align:center;line-height:1.3}
+.pv img{display:block;width:76px;height:95px;object-fit:cover;background:var(--rose);border-radius:2px}
+.pv .st{display:block;margin-block-start:.15rem}
+.pv.done .st{color:#2f6b3a;font-weight:700}
+.pv.err .st{color:var(--red);font-weight:700}
+.pv button{position:absolute;inset-block-start:3px;inset-inline-start:3px;width:1.6rem;height:1.6rem;padding:0;border:0;border-radius:50%;background:var(--teal);color:#fff;cursor:pointer;line-height:1}
+input[type=file]{padding:.5rem}
 body.busy main{opacity:.55;pointer-events:none}
 @media (max-width:620px){.row3,.row2{grid-template-columns:1fr}}
 </style>
@@ -114,9 +121,17 @@ body.busy main{opacity:.55;pointer-events:none}
       <div><p class="sub">English</p><textarea id="description_en" dir="ltr" aria-label="Description in English"></textarea></div>
     </div>
 
-    <label for="images">روابط الصور <span class="hint">(رابط في كل سطر، أو افصلي بعلامة |)</span></label>
-    <textarea id="images" dir="ltr" placeholder="https://..."></textarea>
-    <div class="previews" id="previews"></div>
+    <div class="row2">
+      <div>
+        <label for="images">روابط الصور <span class="hint">(رابط في كل سطر، أو افصلي بعلامة |)</span></label>
+        <textarea id="images" dir="ltr" placeholder="https://..."></textarea>
+      </div>
+      <div>
+        <label for="files">رفع صور من الجهاز <span class="hint">(تُصغَّر وتُرفع إلى مجلد images عند الضغط على حفظ)</span></label>
+        <input id="files" type="file" accept="image/*" multiple>
+      </div>
+    </div>
+    <div class="previews" id="previews" aria-live="polite"></div>
 
     <div class="actions">
       <button class="btn" id="submit" type="submit">إضافة المنتج</button>
@@ -143,7 +158,7 @@ body.busy main{opacity:.55;pointer-events:none}
     '<path d="M200 230v-22a24 24 0 1 0-24-24"/><path d="M200 230L90 310a14 14 0 0 0 8 26h204a14 14 0 0 0 8-26z"/></g></svg>');
 
   const $ = (id) => document.getElementById(id);
-  const st = { products: [], sha: '', loaded: false, wrapped: false, edit: -1 };
+  const st = { products: [], sha: '', loaded: false, wrapped: false, edit: -1, pending: [], seq: 0 };
 
   // ---------- helpers ----------
   const isYes = (v) => v === true || /^(yes|true|1|oui|نعم)$/i.test(String(v).trim());
@@ -285,7 +300,85 @@ body.busy main{opacity:.55;pointer-events:none}
   }
   function previews() {
     const urls = $('images').value.split(/[\n|]/).map((x) => x.trim()).filter(Boolean);
-    $('previews').replaceChildren(...urls.map((u) => img(u, 56, 70)));
+    const labels = { wait: 'بانتظار الرفع', up: 'جارٍ الرفع…', done: 'تم الرفع ✔' };
+    $('previews').replaceChildren(
+      ...urls.map((u) => el('div', { class: 'pv' }, img(u, 76, 95))),
+      ...st.pending.map((p) => el('div', { class: 'pv ' + (p.status === 'done' ? 'done' : p.status === 'err' ? 'err' : '') },
+        img(p.url, 76, 95),
+        el('span', { class: 'st', text: p.status === 'err' ? (p.error || 'فشل الرفع') : labels[p.status] }),
+        el('button', { type: 'button', 'aria-label': 'إزالة الصورة', text: '×', onclick: () => removePending(p.id) }))));
+  }
+  function removePending(id) {
+    const p = st.pending.find((x) => x.id === id);
+    if (p) URL.revokeObjectURL(p.url);
+    st.pending = st.pending.filter((x) => x.id !== id);
+    previews();
+  }
+  function clearPending() {
+    st.pending.forEach((p) => URL.revokeObjectURL(p.url));
+    st.pending = [];
+    previews();
+  }
+  function slugOf(name) {
+    const base = name && typeof name === 'object' ? (name.en || name.fr || name.ar) : name;
+    return String(base).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'img';
+  }
+  // Resize to max 1600px and re-encode as JPEG (keeps phone photos small)
+  async function compress(file) {
+    try {
+      const bmp = await createImageBitmap(file);
+      const sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+      const x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.85));
+      if (!blob) throw new Error('empty');
+      return { blob, ext: 'jpg' };
+    } catch (e) {
+      const m = file.name.match(/\.(jpe?g|png|webp|gif)$/i);
+      if (!m || file.size > 8 * 1024 * 1024) throw new Error('تعذّر معالجة الصورة. استخدمي JPG أو PNG أو WEBP.');
+      return { blob: file, ext: m[1].toLowerCase().replace('jpeg', 'jpg') };
+    }
+  }
+  const blobB64 = (b) => new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(String(r.result).split(',')[1]);
+    r.onerror = () => rej(new Error('تعذّر قراءة الصورة.'));
+    r.readAsDataURL(b);
+  });
+  // Uploads pending images one by one into <folder of products.json>/images/. Returns true if all done.
+  async function uploadPending(base) {
+    const s = getSettings();
+    const dir = s.path.includes('/') ? s.path.replace(/\/[^/]*$/, '/') : '';
+    const todo = st.pending.filter((p) => p.status !== 'done');
+    let n = 0;
+    for (const p of todo) {
+      n += 1;
+      p.status = 'up'; p.error = ''; previews();
+      toast(`جارٍ رفع الصور ${n}/${todo.length}…`);
+      try {
+        const { blob, ext } = await compress(p.file);
+        const name = `${base}-${Date.now().toString(36)}${p.id}.${ext}`;
+        const repoPath = `${dir}images/${name}`;
+        const url = `https://api.github.com/repos/${encodeURIComponent(s.owner)}/${encodeURIComponent(s.repo)}/contents/` +
+          repoPath.split('/').map(encodeURIComponent).join('/');
+        const r = await fetch(url, {
+          method: 'PUT', headers: headers(s),
+          body: JSON.stringify({ message: `Upload image: ${name}`, content: await blobB64(blob), branch: s.branch })
+        });
+        if (!r.ok) throw new Error(r.status === 422 ? 'رفض GitHub الصورة.' : httpMessage(r.status));
+        p.path = `images/${name}`; p.status = 'done';
+      } catch (e) {
+        p.status = 'err'; p.error = e.message || 'فشل الرفع';
+        previews();
+        return false;
+      }
+      previews();
+    }
+    return true;
   }
   function resetForm() {
     $('form').reset();
@@ -295,10 +388,11 @@ body.busy main{opacity:.55;pointer-events:none}
     $('formTitle').textContent = 'إضافة منتج';
     $('submit').textContent = 'إضافة المنتج';
     $('cancel').hidden = true;
-    previews();
+    clearPending();
   }
   function startEdit(i) {
     const p = st.products[i];
+    clearPending();
     st.edit = i;
     fillLang('name', p.name); fillLang('category', p.category); fillLang('description', p.description);
     $('price').value = p.price ?? '';
@@ -320,7 +414,16 @@ body.busy main{opacity:.55;pointer-events:none}
     const priceRaw = $('price').value.trim();
     const price = Number(priceRaw);
     if (priceRaw === '' || !Number.isFinite(price) || price < 0) { toast('اكتبي سعراً صحيحاً.', true); return; }
-    const images = $('images').value.split(/[\n|]/).map((x) => x.trim()).filter(Boolean);
+    const urls = $('images').value.split(/[\n|]/).map((x) => x.trim()).filter(Boolean);
+    if (st.pending.length) {
+      if (!getSettings() || !st.loaded) { toast('حمّلي المنتجات أولاً من الإعدادات.', true); $('settings').open = true; return; }
+      const base = st.edit >= 0 && st.products[st.edit].id ? st.products[st.edit].id : slugOf(name);
+      setBusy(true);
+      const ok = await uploadPending(base);
+      setBusy(false);
+      if (!ok) { toast('تعذّر رفع صورة أو أكثر ولم يُحفظ المنتج. أعيدي المحاولة أو أزيلي الصورة الفاشلة (×).', true); return; }
+    }
+    const images = urls.concat(st.pending.map((p) => p.path));
     const data = {
       name, price,
       category: readLang('category'),
@@ -382,6 +485,15 @@ body.busy main{opacity:.55;pointer-events:none}
   $('form').addEventListener('submit', onSubmit);
   $('cancel').addEventListener('click', resetForm);
   $('images').addEventListener('input', previews);
+  $('files').addEventListener('change', (e) => {
+    [...e.target.files].forEach((f) => {
+      if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name)) { toast(`«${f.name}» ليس صورة.`, true); return; }
+      st.seq += 1;
+      st.pending.push({ id: st.seq, file: f, url: URL.createObjectURL(f), status: 'wait', error: '', path: '' });
+    });
+    e.target.value = '';
+    previews();
+  });
   $('catPick').addEventListener('change', (e) => {
     const v = $('catPick')._cats && $('catPick')._cats.get(e.target.value);
     fillLang('category', v || '');
