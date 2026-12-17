@@ -8,7 +8,7 @@
     ar: {
       title: 'أزياء وخياطة على ذوقك',
       intro: 'اختاري القطعة والمقاس، وأرسلي طلبك عبر واتساب.',
-      browse: 'شاهدي المنتجات',
+      browse: 'شاهدي المنتجات', contact: 'تواصلي معنا',
       search: 'ابحثي عن قطعة',
       allCats: 'كل التصنيفات',
       all: 'الكل', available: 'متوفر', soldout: 'غير متوفر',
@@ -23,7 +23,7 @@
     fr: {
       title: 'Mode et couture à votre choix',
       intro: 'Choisissez une pièce et une taille, puis envoyez votre commande sur WhatsApp.',
-      browse: 'Voir les produits',
+      browse: 'Voir les produits', contact: 'Nous contacter',
       search: 'Rechercher une pièce',
       allCats: 'Toutes les catégories',
       all: 'Tout', available: 'Disponible', soldout: 'Épuisé',
@@ -38,7 +38,7 @@
     en: {
       title: 'Clothing and tailoring, made your way',
       intro: 'Pick a piece and a size, then send your order on WhatsApp.',
-      browse: 'Browse products',
+      browse: 'Browse products', contact: 'Contact us',
       search: 'Search for a piece',
       allCats: 'All categories',
       all: 'All', available: 'Available', soldout: 'Sold out',
@@ -52,7 +52,6 @@
     }
   };
 
-  // Fallback image: rose background (#ead9d6), teal hanger line (#1d363a)
   const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">' +
     '<rect width="400" height="500" fill="#ead9d6"/>' +
@@ -63,7 +62,7 @@
 
   const $ = (id) => document.getElementById(id);
   const state = {
-    lang: 'ar', products: [], loading: true, error: false,
+    lang: 'ar', products: [], cats: [], loading: true, error: false,
     q: '', cat: '', avail: 'all',
     current: null, size: '', qty: 1, imgIdx: 0, trigger: null
   };
@@ -84,15 +83,14 @@
 
   const loc = (v) => {
     if (v == null) return '';
-    if (typeof v === 'object') return v[state.lang] ?? v.en ?? v.fr ?? v.ar ?? '';
+    if (typeof v === 'object') return v[state.lang] || v.en || v.fr || v.ar || '';
     return String(v);
   };
   const allLangs = (v) => (v && typeof v === 'object' ? Object.values(v).join(' ') : String(v ?? ''));
   const fold = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-
   const toBool = (v) => v === true || /^(yes|true|1|oui|نعم)$/i.test(String(v).trim());
+  const keyOf = (v) => (v && typeof v === 'object' ? (v.en || v.fr || v.ar || '') : String(v ?? '')).trim();
 
-  // Google Drive share links -> direct image URL
   function fixUrl(u) {
     u = String(u).trim();
     if (!u) return '';
@@ -103,20 +101,37 @@
     return u;
   }
 
-  function norm(p, i) {
-    const imgs = (Array.isArray(p.images) ? p.images : String(p.images ?? p.image ?? '').split('|'))
-      .map(fixUrl).filter(Boolean);
-    const sizes = (Array.isArray(p.sizes) ? p.sizes : String(p.sizes ?? '').split(','))
-      .map((s) => String(s).trim()).filter(Boolean);
-    return {
-      id: p.id ?? `p${i}`,
-      name: p.name, description: p.description, category: p.category,
-      price: p.price, sizes, images: imgs.length ? imgs : [PLACEHOLDER],
-      available: toBool(p.available)
-    };
+  // Categories: data.categories = [{id, name:{ar,fr,en}}]; product.category = category id.
+  // Old-style products (category as {ar,fr,en} object or text) still work.
+  function build(d) {
+    const list = Array.isArray(d) ? d : d.products || [];
+    const cats = (!Array.isArray(d) && Array.isArray(d.categories) ? d.categories : [])
+      .map((c) => ({ id: String(c.id), name: c.name }));
+    const byId = new Map(cats.map((c) => [c.id, c]));
+    const products = list.map((p, i) => {
+      let cid = '';
+      if (p.category) {
+        const k = keyOf(p.category);
+        if (typeof p.category === 'string' && byId.has(k)) cid = k;
+        else if (k) {
+          cid = k;
+          if (!byId.has(k)) { const c = { id: k, name: p.category }; cats.push(c); byId.set(k, c); }
+        }
+      }
+      const imgs = (Array.isArray(p.images) ? p.images : String(p.images ?? p.image ?? '').split('|'))
+        .map(fixUrl).filter(Boolean);
+      const sizes = (Array.isArray(p.sizes) ? p.sizes : String(p.sizes ?? '').split(','))
+        .map((s) => String(s).trim()).filter(Boolean);
+      return {
+        id: p.id ?? `p${i}`, name: p.name, description: p.description, cat: cid,
+        price: p.price, sizes, images: imgs.length ? imgs : [PLACEHOLDER], available: toBool(p.available)
+      };
+    });
+    state.cats = cats; state.products = products;
   }
 
-  const catKey = (p) => (typeof p.category === 'object' ? (p.category.en ?? p.category.fr ?? p.category.ar) : String(p.category ?? ''));
+  const catOf = (p) => state.cats.find((c) => c.id === p.cat);
+  const catName = (p) => { const c = catOf(p); return c ? loc(c.name) : ''; };
   const priceText = (p) => `${p.price} ${t().currency}`;
 
   function safeImg(img, src) {
@@ -134,27 +149,29 @@
   }
 
   function renderFilters() {
-    const cat = $('cat'), avail = $('avail');
-    const seen = new Map();
-    state.products.forEach((p) => { if (!seen.has(catKey(p))) seen.set(catKey(p), loc(p.category)); });
-    cat.replaceChildren(el('option', { value: '', text: t().allCats }),
-      ...[...seen].map(([k, label]) => el('option', { value: k, text: label })));
-    cat.value = state.cat;
+    const avail = $('avail');
     avail.replaceChildren(
       el('option', { value: 'all', text: t().all }),
       el('option', { value: 'yes', text: t().available }),
       el('option', { value: 'no', text: t().soldout }));
     avail.value = state.avail;
-    cat.setAttribute('aria-label', t().allCats);
     avail.setAttribute('aria-label', `${t().available} / ${t().soldout}`);
+
+    const used = state.cats.filter((c) => state.products.some((p) => p.cat === c.id));
+    if (state.cat && !used.some((c) => c.id === state.cat)) state.cat = '';
+    const chip = (id, text) => el('button', { type: 'button', 'aria-pressed': String(state.cat === id), text,
+      onclick: () => { state.cat = id; renderFilters(); render(); } });
+    $('cats').hidden = !used.length;
+    $('cats').replaceChildren(chip('', t().allCats), ...used.map((c) => chip(c.id, loc(c.name))));
   }
 
   // ---------- grid ----------
   function card(p) {
     const b = el('button', { type: 'button', class: 'card' + (p.available ? '' : ' out') });
-    const img = safeImg(el('img', { alt: '', loading: 'lazy' }), p.images[0]);
-    b.append(img);
+    b.append(safeImg(el('img', { alt: '', loading: 'lazy' }), p.images[0]));
     if (!p.available) b.append(el('span', { class: 'badge', text: t().soldout }));
+    const cn = catName(p);
+    if (cn) b.append(el('span', { class: 'cat', text: cn }));
     b.append(el('h3', { text: loc(p.name) }), el('p', { class: 'price', text: priceText(p) }));
     b.addEventListener('click', () => openModal(p, b));
     return b;
@@ -163,11 +180,12 @@
   function render() {
     const q = fold(state.q.trim());
     const list = state.products.filter((p) => {
-      if (state.cat && catKey(p) !== state.cat) return false;
+      if (state.cat && p.cat !== state.cat) return false;
       if (state.avail === 'yes' && !p.available) return false;
       if (state.avail === 'no' && p.available) return false;
       if (!q) return true;
-      return fold(`${allLangs(p.name)} ${allLangs(p.category)} ${allLangs(p.description)}`).includes(q);
+      const c = catOf(p);
+      return fold(`${allLangs(p.name)} ${c ? allLangs(c.name) : ''} ${allLangs(p.description)}`).includes(q);
     });
     $('grid').replaceChildren(...list.map(card));
     $('status').textContent = state.loading ? t().loading : state.error ? t().error : list.length ? '' : t().empty;
@@ -186,7 +204,7 @@
     const p = state.current;
     if (!p) return;
     $('m-name').textContent = loc(p.name);
-    $('m-cat').textContent = loc(p.category);
+    $('m-cat').textContent = catName(p);
     $('m-price').textContent = priceText(p);
     $('m-desc').textContent = loc(p.description);
     const main = $('m-img');
@@ -261,8 +279,7 @@
     try {
       const r = await fetch('products.json', { cache: 'no-cache' });
       if (!r.ok) throw new Error(r.status);
-      const d = await r.json();
-      state.products = (Array.isArray(d) ? d : d.products || []).map(norm);
+      build(await r.json());
     } catch (e) {
       state.error = true;
     }
@@ -273,7 +290,6 @@
 
   document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
   $('q').addEventListener('input', (e) => { state.q = e.target.value; render(); });
-  $('cat').addEventListener('change', (e) => { state.cat = e.target.value; render(); });
   $('avail').addEventListener('change', (e) => { state.avail = e.target.value; render(); });
   $('m-close').addEventListener('click', closeModal);
   $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) closeModal(); });

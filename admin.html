@@ -5,49 +5,59 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>إدارة Fafa Fashion</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&family=Noto+Naskh+Arabic:wght@600&display=swap" rel="stylesheet">
 <style>
-:root{--teal:#1d363a;--rose:#ead9d6;--bg:#f6eeec;--line:rgba(29,54,58,.32);--muted:#5a6f73;--red:#9b2c2c}
+:root{--teal:#1d363a;--rose:#ead9d6;--bg:#fff9ef;--line:rgba(29,54,58,.32);--muted:#5a6f73;--red:#9b2c2c;--thread:#a8794a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--teal);font-family:"Tajawal",system-ui,sans-serif;font-size:1.05rem;line-height:1.6}
-:focus-visible{outline:3px solid #a8794a;outline-offset:2px}
+:focus-visible{outline:3px solid var(--thread);outline-offset:2px}
 button,input,select,textarea{font:inherit;color:inherit}
-header{background:var(--teal);color:var(--bg);padding:.9rem 1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
-header h1{font-family:"Noto Naskh Arabic",serif;font-size:1.4rem;margin:0}
-main{max-width:860px;margin:0 auto;padding:1rem}
-.card{background:#fff;border:1.5px dashed var(--line);border-radius:3px;padding:1rem;margin-block-end:1rem}
+[hidden]{display:none!important}
+header{background:var(--teal);color:var(--bg);padding:.4rem 1rem;display:flex;justify-content:space-between;align-items:center;gap:1rem}
+header .logo{display:flex;align-items:center;gap:.8rem}
+header img{height:60px;width:auto;filter:invert(1);display:block}
+header h1{font-family:"Noto Naskh Arabic",serif;font-size:1.3rem;margin:0}
+header a{color:inherit}
+main{max-width:900px;margin:0 auto;padding:1rem}
+.card{background:#fff;border:1.5px dashed var(--line);border-radius:6px;padding:1rem;margin-block-end:1rem}
 h2{font-family:"Noto Naskh Arabic",serif;font-size:1.3rem;margin:0 0 .8rem}
 label,.lbl{display:block;font-weight:700;margin-block:.7rem .25rem}
 .hint{font-weight:400;color:var(--muted);font-size:.92rem}
-input,select,textarea{width:100%;padding:.6rem .7rem;background:var(--bg);border:1.5px solid var(--line);border-radius:3px}
+input,select,textarea{width:100%;padding:.6rem .7rem;background:var(--bg);border:1.5px solid var(--line);border-radius:6px}
 textarea{min-height:4.2rem;resize:vertical}
 .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
 .sub{font-size:.82rem;color:var(--muted);margin:0 0 .15rem}
-.btn{background:var(--teal);color:var(--bg);border:0;border-radius:3px;padding:.65rem 1.2rem;font-weight:700;cursor:pointer}
+.btn{background:var(--teal);color:var(--bg);border:0;border-radius:999px;padding:.65rem 1.4rem;font-weight:700;cursor:pointer}
 .btn.alt{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
 .btn.del{background:transparent;color:var(--red);border:1.5px solid var(--red)}
-.btn.sm{padding:.35rem .8rem;font-size:.95rem}
+.btn.sm{padding:.3rem .9rem;font-size:.95rem}
 .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-block-start:.4rem}
-.warn{background:var(--rose);border-inline-start:5px solid var(--red);padding:.7rem .9rem;margin-block-end:.8rem;border-radius:3px}
-.actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-block-start:1rem}
+.warn{background:var(--rose);border-inline-start:5px solid var(--red);padding:.7rem .9rem;margin-block-end:.8rem;border-radius:6px}
+.actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-block-start:1rem;align-items:center}
+.tstat{min-height:1.4em;margin:.3rem 0 0;font-size:.9rem;color:var(--thread)}
 .previews{display:flex;gap:.4rem;flex-wrap:wrap;margin-block-start:.4rem}
-.previews img{width:56px;height:70px;object-fit:cover;background:var(--rose);border-radius:2px}
 .item{display:grid;grid-template-columns:64px 1fr;gap:.8rem;padding:.8rem 0;border-block-end:1.5px dashed var(--line)}
 .item:last-child{border:0}
-.item img{width:64px;height:80px;object-fit:cover;background:var(--rose);border-radius:2px}
+.item img{width:64px;height:80px;object-fit:cover;background:var(--rose);border-radius:4px}
 .item h3{margin:0;font-size:1.1rem}
 .item p{margin:.1rem 0;color:var(--muted)}
-.tag{display:inline-block;padding:.05rem .6rem;border-radius:2px;font-size:.88rem;background:var(--teal);color:var(--bg)}
-.tag.no{background:var(--rose);color:var(--teal)}
 .item .actions{margin-block-start:.5rem}
+.cat-item{display:flex;justify-content:space-between;align-items:center;gap:.8rem;flex-wrap:wrap;padding:.7rem 0;border-block-end:1.5px dashed var(--line)}
+.cat-item:last-child{border:0}
+.cat-item strong{display:block}
+.cat-item span{color:var(--muted);font-size:.92rem}
+.cat-item .actions{margin:0}
+.tag{display:inline-block;padding:.05rem .7rem;border-radius:999px;font-size:.88rem;background:var(--teal);color:var(--bg)}
+.tag.no{background:var(--rose);color:var(--teal)}
 details>summary{cursor:pointer;font-weight:700}
-#toast{position:fixed;inset-inline:1rem;inset-block-end:1rem;max-width:520px;margin-inline:auto;background:var(--teal);color:#fff;padding:.8rem 1rem;border-radius:3px;z-index:9}
+#toast{position:fixed;inset-inline:1rem;inset-block-end:1rem;max-width:520px;margin-inline:auto;background:var(--teal);color:#fff;padding:.8rem 1rem;border-radius:6px;z-index:9}
 #toast.err{background:var(--red)}
 .pv{position:relative;width:76px;font-size:.78rem;text-align:center;line-height:1.3}
-.pv img{display:block;width:76px;height:95px;object-fit:cover;background:var(--rose);border-radius:2px}
+.pv img{display:block;width:76px;height:95px;object-fit:cover;background:var(--rose);border-radius:4px}
 .pv .st{display:block;margin-block-start:.15rem}
 .pv.done .st{color:#2f6b3a;font-weight:700}
 .pv.err .st{color:var(--red);font-weight:700}
@@ -59,8 +69,11 @@ body.busy main{opacity:.55;pointer-events:none}
 </head>
 <body>
 <header>
-  <h1>إدارة Fafa Fashion</h1>
-  <a href="index.html" style="color:inherit">عرض الموقع</a>
+  <div class="logo">
+    <img src="logo.png" alt="Fafa Fashion by Faten" onerror="this.hidden=true">
+    <h1>إدارة المتجر</h1>
+  </div>
+  <a href="index.html">عرض الموقع</a>
 </header>
 
 <main>
@@ -81,15 +94,36 @@ body.busy main{opacity:.55;pointer-events:none}
     </div>
   </details>
 
+  <section class="card" id="catCard">
+    <h2>التصنيفات <span class="hint" id="catCount"></span></h2>
+    <form id="catForm" novalidate>
+      <span class="lbl" id="catFormTitle">إضافة تصنيف <span class="hint">(اكتبي بلغة واحدة وستُترجم الباقي تلقائياً)</span></span>
+      <div class="row3">
+        <div><p class="sub">العربية</p><input id="cname_ar" aria-label="اسم التصنيف بالعربية"></div>
+        <div><p class="sub">Français</p><input id="cname_fr" dir="ltr" aria-label="Catégorie"></div>
+        <div><p class="sub">English</p><input id="cname_en" dir="ltr" aria-label="Category"></div>
+      </div>
+      <p class="tstat" id="ts_cname" aria-live="polite"></p>
+      <div class="actions" style="margin-block-start:.3rem">
+        <button class="btn" id="catSubmit" type="submit">إضافة التصنيف</button>
+        <button class="btn alt sm" type="button" data-tr="cname">إعادة الترجمة تلقائياً</button>
+        <button class="btn alt sm" id="catCancel" type="button" hidden>إلغاء التعديل</button>
+      </div>
+    </form>
+    <div id="catList" style="margin-block-start:1rem"></div>
+  </section>
+
   <form class="card" id="form" novalidate>
     <h2 id="formTitle">إضافة منتج</h2>
 
-    <span class="lbl">الاسم <span class="hint">(يكفي ملء لغة واحدة)</span></span>
+    <span class="lbl">الاسم <span class="hint">(اكتبي بلغة واحدة وستُترجم الباقي تلقائياً، ويمكنك تعديل أي ترجمة)</span></span>
     <div class="row3">
       <div><p class="sub">العربية</p><input id="name_ar" aria-label="الاسم بالعربية"></div>
       <div><p class="sub">Français</p><input id="name_fr" dir="ltr" aria-label="Nom en français"></div>
       <div><p class="sub">English</p><input id="name_en" dir="ltr" aria-label="Name in English"></div>
     </div>
+    <p class="tstat" id="ts_name" aria-live="polite"></p>
+    <button class="btn alt sm" type="button" data-tr="name">إعادة ترجمة الاسم</button>
 
     <div class="row2">
       <div><label for="price">السعر (د.ت)</label><input id="price" type="number" min="0" step="any" inputmode="decimal"></div>
@@ -97,13 +131,8 @@ body.busy main{opacity:.55;pointer-events:none}
         <select id="available"><option value="yes">متوفر</option><option value="no">غير متوفر</option></select></div>
     </div>
 
-    <span class="lbl">التصنيف</span>
-    <select id="catPick" aria-label="اختيار تصنيف موجود"></select>
-    <div class="row3" style="margin-block-start:.5rem">
-      <div><p class="sub">العربية</p><input id="category_ar" aria-label="التصنيف بالعربية"></div>
-      <div><p class="sub">Français</p><input id="category_fr" dir="ltr" aria-label="Catégorie"></div>
-      <div><p class="sub">English</p><input id="category_en" dir="ltr" aria-label="Category"></div>
-    </div>
+    <label for="catPick">التصنيف <span class="hint">(أضيفي أو عدّلي التصنيفات من الأعلى)</span></label>
+    <select id="catPick"></select>
 
     <label for="sizes">المقاسات <span class="hint">(افصلي بفاصلة)</span></label>
     <input id="sizes" dir="ltr" placeholder="S, M, L">
@@ -114,12 +143,14 @@ body.busy main{opacity:.55;pointer-events:none}
       <button type="button" class="btn alt sm" data-sizes="37,38,39,40">37 – 40</button>
     </div>
 
-    <span class="lbl">الوصف</span>
+    <span class="lbl">الوصف <span class="hint">(نفس الطريقة: لغة واحدة تكفي)</span></span>
     <div class="row3">
       <div><p class="sub">العربية</p><textarea id="description_ar" aria-label="الوصف بالعربية"></textarea></div>
       <div><p class="sub">Français</p><textarea id="description_fr" dir="ltr" aria-label="Description"></textarea></div>
       <div><p class="sub">English</p><textarea id="description_en" dir="ltr" aria-label="Description in English"></textarea></div>
     </div>
+    <p class="tstat" id="ts_description" aria-live="polite"></p>
+    <button class="btn alt sm" type="button" data-tr="description">إعادة ترجمة الوصف</button>
 
     <div class="row2">
       <div>
@@ -158,7 +189,7 @@ body.busy main{opacity:.55;pointer-events:none}
     '<path d="M200 230v-22a24 24 0 1 0-24-24"/><path d="M200 230L90 310a14 14 0 0 0 8 26h204a14 14 0 0 0 8-26z"/></g></svg>');
 
   const $ = (id) => document.getElementById(id);
-  const st = { products: [], sha: '', loaded: false, wrapped: false, edit: -1, pending: [], seq: 0 };
+  const st = { products: [], cats: [], sha: '', loaded: false, edit: -1, catEdit: -1, pending: [], seq: 0 };
 
   // ---------- helpers ----------
   const isYes = (v) => v === true || /^(yes|true|1|oui|نعم)$/i.test(String(v).trim());
@@ -167,7 +198,10 @@ body.busy main{opacity:.55;pointer-events:none}
     .map((x) => String(x).trim()).filter(Boolean);
   const sizesOf = (p) => (Array.isArray(p.sizes) ? p.sizes : String(p.sizes ?? '').split(','))
     .map((x) => String(x).trim()).filter(Boolean);
-  const catKey = (v) => (v && typeof v === 'object' ? (v.en || v.fr || v.ar || '') : String(v ?? ''));
+  const keyOf = (v) => (v && typeof v === 'object' ? (v.en || v.fr || v.ar || '') : String(v ?? '')).trim();
+  const slugify = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const catById = (id) => st.cats.find((c) => c.id === id);
 
   function fixUrl(u) {
     u = String(u).trim();
@@ -205,6 +239,75 @@ body.busy main{opacity:.55;pointer-events:none}
   }
   const setBusy = (b) => document.body.classList.toggle('busy', b);
 
+  // ---------- auto translation (ar / fr / en) ----------
+  async function translate(text, from, to) {
+    if (text.length <= 450) {
+      try {
+        const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`);
+        const d = await r.json();
+        const out = d && d.responseData && d.responseData.translatedText;
+        if (Number(d.responseStatus) === 200 && out && !/MYMEMORY WARNING|INVALID|QUERY LENGTH/i.test(out)) return out;
+      } catch (e) { /* try fallback */ }
+    }
+    const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&dt=t&q=${encodeURIComponent(text)}`);
+    if (!r.ok) throw new Error('translate');
+    const d = await r.json();
+    const out = d[0].map((x) => x[0]).join('');
+    if (!out) throw new Error('translate');
+    return out;
+  }
+
+  const auto = {};
+  const val = (g, l) => $(`${g}_${l}`).value.trim();
+  const tstat = (g, m) => { $(`ts_${g}`).textContent = m; };
+
+  function bindAuto(g) {
+    const s = auto[g] = { manual: new Set(), src: null, timer: null, seq: 0 };
+    LANGS.forEach((l) => $(`${g}_${l}`).addEventListener('input', () => {
+      s.src = l;
+      if (val(g, l)) s.manual.add(l); else s.manual.delete(l);
+      clearTimeout(s.timer);
+      s.timer = setTimeout(() => run(g, false), 900);
+    }));
+  }
+  function pickSrc(g) {
+    const s = auto[g];
+    return s.src && val(g, s.src) ? s.src : LANGS.find((l) => val(g, l));
+  }
+  // force=false: fills only fields not typed by hand. force=true: overwrites the others.
+  async function run(g, force, onlyEmpty) {
+    const s = auto[g];
+    clearTimeout(s.timer);
+    const src = pickSrc(g);
+    if (!src) { tstat(g, ''); return true; }
+    const text = val(g, src);
+    const targets = LANGS.filter((l) => l !== src && (onlyEmpty ? !val(g, l) : (force || !s.manual.has(l))));
+    if (!targets.length) return true;
+    const my = ++s.seq;
+    tstat(g, 'جارٍ الترجمة تلقائياً…');
+    let failed = false;
+    await Promise.all(targets.map(async (l) => {
+      try {
+        const out = await translate(text, src, l);
+        if (my === s.seq) { $(`${g}_${l}`).value = out; if (force) s.manual.delete(l); }
+      } catch (e) { failed = true; }
+    }));
+    if (my !== s.seq) return true;
+    tstat(g, failed ? 'تعذّرت الترجمة التلقائية لبعض اللغات. اكتبيها يدوياً أو أعيدي المحاولة.' : 'تمت الترجمة تلقائياً — راجعيها وعدّلي ما تريدين.');
+    return !failed;
+  }
+  const readLang = (g) => {
+    const o = {};
+    LANGS.forEach((l) => { const v = val(g, l); if (v) o[l] = v; });
+    return Object.keys(o).length ? o : '';
+  };
+  function fillLang(g, v) {
+    const s = auto[g]; s.manual.clear(); s.src = null; s.seq++; clearTimeout(s.timer); tstat(g, '');
+    LANGS.forEach((l) => { $(`${g}_${l}`).value = ''; });
+    if (v && typeof v === 'object') LANGS.forEach((l) => { $(`${g}_${l}`).value = v[l] || ''; });
+    else if (v) $(`${g}_${/[\u0600-\u06FF]/.test(v) ? 'ar' : 'en'}`).value = String(v);
+  }
+
   // ---------- settings ----------
   function getSettings() {
     try { return JSON.parse(localStorage.getItem(LS)) || null; } catch (e) { return null; }
@@ -234,6 +337,30 @@ body.busy main{opacity:.55;pointer-events:none}
     return `تعذّر الاتصال بـ GitHub (رمز ${status}).`;
   }
 
+  // Old files (plain array, or categories stored inside each product) are upgraded in memory;
+  // they are written in the new format on the next save.
+  function migrate(data) {
+    const products = Array.isArray(data) ? data : (data.products || []);
+    const cats = (!Array.isArray(data) && Array.isArray(data.categories) ? data.categories : [])
+      .map((c) => ({ id: String(c.id), name: c.name }));
+    products.forEach((p) => {
+      const v = p.category;
+      if (!v) return;
+      if (typeof v === 'string' && cats.some((c) => c.id === v)) return;
+      const k = keyOf(v);
+      if (!k) { p.category = ''; return; }
+      let c = cats.find((x) => x.id === slugify(k) || keyOf(x.name).toLowerCase() === k.toLowerCase());
+      if (!c) {
+        let id = slugify(k) || 'cat';
+        if (cats.some((x) => x.id === id)) id += '-' + Date.now().toString(36).slice(-4);
+        c = { id, name: typeof v === 'object' ? v : { [/[\u0600-\u06FF]/.test(v) ? 'ar' : 'en']: v } };
+        cats.push(c);
+      }
+      p.category = c.id;
+    });
+    return { products, cats };
+  }
+
   async function load() {
     const s = getSettings();
     if (!s || !s.owner || !s.repo || !s.token) { $('settings').open = true; return; }
@@ -242,11 +369,10 @@ body.busy main{opacity:.55;pointer-events:none}
       const r = await fetch(`${apiUrl(s)}?ref=${encodeURIComponent(s.branch)}`, { headers: headers(s), cache: 'no-store' });
       if (!r.ok) throw new Error(httpMessage(r.status));
       const d = await r.json();
-      const data = JSON.parse(dec(d.content));
-      st.wrapped = !Array.isArray(data);
-      st.products = Array.isArray(data) ? data : (data.products || []);
+      const m = migrate(JSON.parse(dec(d.content)));
+      st.products = m.products; st.cats = m.cats;
       st.sha = d.sha; st.loaded = true;
-      renderCats(); render();
+      renderAll();
     } catch (e) {
       st.loaded = false;
       toast(e instanceof SyntaxError ? 'ملف products.json غير صالح.' : (e.message || 'تعذّر التحميل.'), true);
@@ -254,20 +380,21 @@ body.busy main{opacity:.55;pointer-events:none}
     } finally { setBusy(false); }
   }
 
-  async function commit(list, message) {
+  // Saves categories + products together in one file (one commit).
+  async function commit(products, message, cats = st.cats) {
     const s = getSettings();
     if (!s || !st.loaded) { toast('حمّلي المنتجات أولاً من الإعدادات.', true); $('settings').open = true; return false; }
     setBusy(true);
     try {
-      const text = JSON.stringify(st.wrapped ? { products: list } : list, null, 2) + '\n';
+      const text = JSON.stringify({ categories: cats, products }, null, 2) + '\n';
       const r = await fetch(apiUrl(s), {
         method: 'PUT', headers: headers(s),
         body: JSON.stringify({ message, content: enc(text), sha: st.sha, branch: s.branch })
       });
       if (!r.ok) { const e = new Error(httpMessage(r.status)); e.status = r.status; throw e; }
       const d = await r.json();
-      st.sha = d.content.sha; st.products = list;
-      renderCats(); render();
+      st.sha = d.content.sha; st.products = products; st.cats = cats;
+      renderAll();
       toast('تم الحفظ ✔ سيتحدّث الموقع خلال دقيقة تقريباً.');
       return true;
     } catch (e) {
@@ -277,27 +404,79 @@ body.busy main{opacity:.55;pointer-events:none}
     } finally { setBusy(false); }
   }
 
-  // ---------- form ----------
-  function readLang(f) {
-    const o = {};
-    LANGS.forEach((l) => { const v = $(`${f}_${l}`).value.trim(); if (v) o[l] = v; });
-    const k = Object.keys(o);
-    return k.length === 0 ? '' : k.length === 1 ? o[k[0]] : o;
+  // ---------- categories ----------
+  function renderCats() {
+    $('catCount').textContent = `(${st.cats.length})`;
+    const pick = $('catPick'), cur = pick.value;
+    pick.replaceChildren(el('option', { value: '', text: 'بدون تصنيف' }),
+      ...st.cats.map((c) => el('option', { value: c.id, text: label(c.name) })));
+    pick.value = st.cats.some((c) => c.id === cur) ? cur : '';
+    const list = $('catList');
+    if (!st.cats.length) { list.replaceChildren(el('p', { class: 'hint', text: 'لا توجد تصنيفات بعد. أضيفي أول تصنيف من النموذج أعلاه.' })); return; }
+    list.replaceChildren(...st.cats.map((c, i) => {
+      const n = st.products.filter((p) => p.category === c.id).length;
+      return el('div', { class: 'cat-item' },
+        el('div', {}, el('strong', { text: label(c.name) }),
+          el('span', { text: `${[c.name.fr, c.name.en].filter(Boolean).join(' · ') || ''}${n ? ` — ${n} منتج` : ' — فارغ'}` })),
+        el('div', { class: 'actions' },
+          el('button', { type: 'button', class: 'btn alt sm', text: 'تعديل', onclick: () => startCatEdit(i) }),
+          el('button', { type: 'button', class: 'btn del sm', text: 'حذف', onclick: () => removeCat(i) })));
+    }));
   }
-  function fillLang(f, v) {
-    LANGS.forEach((l) => { $(`${f}_${l}`).value = ''; });
-    if (v && typeof v === 'object') LANGS.forEach((l) => { $(`${f}_${l}`).value = v[l] || ''; });
-    else if (v) $(`${f}_${/[\u0600-\u06FF]/.test(v) ? 'ar' : 'en'}`).value = String(v);
+  function resetCatForm() {
+    fillLang('cname', '');
+    st.catEdit = -1;
+    $('catFormTitle').firstChild.textContent = 'إضافة تصنيف ';
+    $('catSubmit').textContent = 'إضافة التصنيف';
+    $('catCancel').hidden = true;
   }
+  function startCatEdit(i) {
+    st.catEdit = i;
+    fillLang('cname', st.cats[i].name);
+    $('catFormTitle').firstChild.textContent = 'تعديل التصنيف ';
+    $('catSubmit').textContent = 'حفظ التصنيف';
+    $('catCancel').hidden = false;
+    $('catCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('cname_ar').focus();
+  }
+  async function onCatSubmit(e) {
+    e.preventDefault();
+    if (!LANGS.some((l) => val('cname', l))) { toast('اكتبي اسم التصنيف.', true); return; }
+    setBusy(true); await run('cname', false, true); setBusy(false);
+    const name = readLang('cname');
+    const cats = st.cats.slice();
+    let msg;
+    if (st.catEdit >= 0) {
+      cats[st.catEdit] = { ...cats[st.catEdit], name }; // id never changes, so products stay linked
+      msg = `Edit category: ${label(name)}`;
+    } else {
+      let id = slugify(keyOf(name)) || 'cat';
+      if (cats.some((c) => c.id === id)) id += '-' + Date.now().toString(36).slice(-4);
+      cats.push({ id, name });
+      msg = `Add category: ${label(name)}`;
+    }
+    if (await commit(st.products, msg, cats)) resetCatForm();
+  }
+  async function removeCat(i) {
+    const c = st.cats[i];
+    const n = st.products.filter((p) => p.category === c.id).length;
+    const warn = n ? `\nسيصبح ${n} منتج بدون تصنيف.` : '';
+    if (!confirm(`حذف التصنيف «${label(c.name)}»؟${warn}`)) return;
+    const products = st.products.map((p) => (p.category === c.id ? { ...p, category: '' } : p));
+    if (await commit(products, `Delete category: ${label(c.name)}`, st.cats.filter((_, k) => k !== i)) && st.catEdit >= 0) resetCatForm();
+  }
+
+  // ---------- product form ----------
   function makeId(name) {
     const base = name && typeof name === 'object' ? (name.en || name.fr || name.ar) : name;
-    let slug = String(base).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    let slug = slugify(base);
     const ids = new Set(st.products.map((p) => p.id));
     if (!slug) slug = 'item';
     if (ids.has(slug) || slug === 'item') slug += '-' + Date.now().toString(36).slice(-4);
     return slug;
   }
+  const slugOf = (name) => slugify(name && typeof name === 'object' ? (name.en || name.fr || name.ar) : name) || 'img';
+
   function previews() {
     const urls = $('images').value.split(/[\n|]/).map((x) => x.trim()).filter(Boolean);
     const labels = { wait: 'بانتظار الرفع', up: 'جارٍ الرفع…', done: 'تم الرفع ✔' };
@@ -318,11 +497,6 @@ body.busy main{opacity:.55;pointer-events:none}
     st.pending.forEach((p) => URL.revokeObjectURL(p.url));
     st.pending = [];
     previews();
-  }
-  function slugOf(name) {
-    const base = name && typeof name === 'object' ? (name.en || name.fr || name.ar) : name;
-    return String(base).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'img';
   }
   // Resize to max 1600px and re-encode as JPEG (keeps phone photos small)
   async function compress(file) {
@@ -382,8 +556,7 @@ body.busy main{opacity:.55;pointer-events:none}
   }
   function resetForm() {
     $('form').reset();
-    ['name', 'category', 'description'].forEach((f) => fillLang(f, ''));
-    $('catPick').value = '';
+    ['name', 'description'].forEach((f) => fillLang(f, ''));
     st.edit = -1;
     $('formTitle').textContent = 'إضافة منتج';
     $('submit').textContent = 'إضافة المنتج';
@@ -394,12 +567,12 @@ body.busy main{opacity:.55;pointer-events:none}
     const p = st.products[i];
     clearPending();
     st.edit = i;
-    fillLang('name', p.name); fillLang('category', p.category); fillLang('description', p.description);
+    fillLang('name', p.name); fillLang('description', p.description);
     $('price').value = p.price ?? '';
     $('available').value = isYes(p.available) ? 'yes' : 'no';
     $('sizes').value = sizesOf(p).join(', ');
     $('images').value = imgsOf(p).join('\n');
-    $('catPick').value = '';
+    $('catPick').value = catById(p.category) ? p.category : '';
     $('formTitle').textContent = `تعديل: ${label(p.name)}`;
     $('submit').textContent = 'حفظ التعديل';
     $('cancel').hidden = false;
@@ -409,24 +582,28 @@ body.busy main{opacity:.55;pointer-events:none}
 
   async function onSubmit(e) {
     e.preventDefault();
-    const name = readLang('name');
-    if (!name) { toast('اكتبي اسم المنتج.', true); return; }
+    if (!LANGS.some((l) => val('name', l))) { toast('اكتبي اسم المنتج.', true); return; }
     const priceRaw = $('price').value.trim();
     const price = Number(priceRaw);
     if (priceRaw === '' || !Number.isFinite(price) || price < 0) { toast('اكتبي سعراً صحيحاً.', true); return; }
     const urls = $('images').value.split(/[\n|]/).map((x) => x.trim()).filter(Boolean);
+    if (st.pending.length && (!getSettings() || !st.loaded)) { toast('حمّلي المنتجات أولاً من الإعدادات.', true); $('settings').open = true; return; }
+
+    setBusy(true);
+    const okT = (await Promise.all([run('name', false, true), run('description', false, true)])).every(Boolean);
+    if (!okT) toast('تعذّرت الترجمة التلقائية لبعض الحقول؛ سيُحفظ ما هو مكتوب فقط.', true);
+    const name = readLang('name');
     if (st.pending.length) {
-      if (!getSettings() || !st.loaded) { toast('حمّلي المنتجات أولاً من الإعدادات.', true); $('settings').open = true; return; }
       const base = st.edit >= 0 && st.products[st.edit].id ? st.products[st.edit].id : slugOf(name);
-      setBusy(true);
       const ok = await uploadPending(base);
-      setBusy(false);
-      if (!ok) { toast('تعذّر رفع صورة أو أكثر ولم يُحفظ المنتج. أعيدي المحاولة أو أزيلي الصورة الفاشلة (×).', true); return; }
+      if (!ok) { setBusy(false); toast('تعذّر رفع صورة أو أكثر ولم يُحفظ المنتج. أعيدي المحاولة أو أزيلي الصورة الفاشلة (×).', true); return; }
     }
+    setBusy(false);
+
     const images = urls.concat(st.pending.map((p) => p.path));
     const data = {
       name, price,
-      category: readLang('category'),
+      category: $('catPick').value,
       sizes: $('sizes').value.split(/[,،|]/).map((x) => x.trim()).filter(Boolean),
       available: $('available').value,
       description: readLang('description'),
@@ -440,24 +617,16 @@ body.busy main{opacity:.55;pointer-events:none}
   }
 
   // ---------- list ----------
-  function renderCats() {
-    const seen = new Map();
-    st.products.forEach((p) => { const k = catKey(p.category); if (k && !seen.has(k)) seen.set(k, p.category); });
-    const pick = $('catPick');
-    pick.replaceChildren(el('option', { value: '', text: '— تصنيف جديد أو اختاري تصنيفاً موجوداً —' }),
-      ...[...seen.keys()].map((k) => el('option', { value: k, text: label(seen.get(k)) })));
-    pick._cats = seen;
-  }
-
   function render() {
     $('count').textContent = `(${st.products.length})`;
     const list = $('list');
     if (!st.products.length) { list.replaceChildren(el('p', { class: 'hint', text: 'لا توجد منتجات بعد.' })); return; }
     list.replaceChildren(...st.products.map((p, i) => {
       const yes = isYes(p.available);
+      const c = catById(p.category);
       const body = el('div', {},
         el('h3', { text: label(p.name) }),
-        el('p', { text: `${p.price} د.ت · ${label(p.category) || 'بدون تصنيف'}` }),
+        el('p', { text: `${p.price} د.ت · ${c ? label(c.name) : 'بدون تصنيف'}` }),
         el('p', { text: sizesOf(p).join(' / ') || 'بدون مقاسات' }),
         el('span', { class: 'tag' + (yes ? '' : ' no'), text: yes ? 'متوفر' : 'غير متوفر' }),
         el('div', { class: 'actions' },
@@ -467,6 +636,7 @@ body.busy main{opacity:.55;pointer-events:none}
       return el('div', { class: 'item' }, img(imgsOf(p)[0], 64, 80), body);
     }));
   }
+  function renderAll() { renderCats(); render(); }
 
   async function toggle(i) {
     const list = st.products.slice();
@@ -482,8 +652,16 @@ body.busy main{opacity:.55;pointer-events:none}
   }
 
   // ---------- init ----------
+  ['name', 'description', 'cname'].forEach(bindAuto);
+  document.querySelectorAll('[data-tr]').forEach((b) => b.addEventListener('click', async () => {
+    const g = b.dataset.tr;
+    if (!LANGS.some((l) => val(g, l))) { tstat(g, 'اكتبي النص بلغة واحدة أولاً.'); return; }
+    await run(g, true);
+  }));
   $('form').addEventListener('submit', onSubmit);
+  $('catForm').addEventListener('submit', onCatSubmit);
   $('cancel').addEventListener('click', resetForm);
+  $('catCancel').addEventListener('click', resetCatForm);
   $('images').addEventListener('input', previews);
   $('files').addEventListener('change', (e) => {
     [...e.target.files].forEach((f) => {
@@ -493,10 +671,6 @@ body.busy main{opacity:.55;pointer-events:none}
     });
     e.target.value = '';
     previews();
-  });
-  $('catPick').addEventListener('change', (e) => {
-    const v = $('catPick')._cats && $('catPick')._cats.get(e.target.value);
-    fillLang('category', v || '');
   });
   document.querySelectorAll('[data-sizes]').forEach((b) =>
     b.addEventListener('click', () => { $('sizes').value = b.dataset.sizes.split(',').join(', '); }));
@@ -510,12 +684,12 @@ body.busy main{opacity:.55;pointer-events:none}
   $('clearSettings').addEventListener('click', () => {
     try { localStorage.removeItem(LS); } catch (e) { /* ignore */ }
     fillSettings({ branch: 'main', path: 'products.json' });
-    st.loaded = false; st.products = []; render();
+    st.loaded = false; st.products = []; st.cats = []; renderAll();
     toast('تم مسح الإعدادات والتوكن من هذا الجهاز.');
   });
 
   fillSettings(getSettings());
-  render();
+  renderAll();
   load();
 })();
 </script>
