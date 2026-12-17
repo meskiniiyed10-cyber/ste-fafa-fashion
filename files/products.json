@@ -1,42 +1,107 @@
 [
   {
     "id": "evening-dress",
-    "name": { "ar": "فستان سهرة", "fr": "Robe de soirée", "en": "Evening dress" },
+    "name": {
+      "ar": "فستان سهرة",
+      "fr": "Robe de soirée",
+      "en": "Evening dress"
+    },
     "price": 180,
-    "category": { "ar": "فساتين", "fr": "Robes", "en": "Dresses" },
+    "category": {
+      "ar": "فساتين",
+      "fr": "Robes",
+      "en": "Dresses"
+    },
     "sizes": "S,M,L",
     "available": "yes",
-    "description": { "ar": "فستان طويل بقصة انسيابية.", "fr": "Robe longue à la coupe fluide.", "en": "Long dress with a flowing cut." },
+    "description": {
+      "ar": "فستان طويل بقصة انسيابية.",
+      "fr": "Robe longue à la coupe fluide.",
+      "en": "Long dress with a flowing cut."
+    },
     "images": ""
   },
   {
     "id": "traditional-jebba",
-    "name": { "ar": "جبة تقليدية", "fr": "Jebba traditionnelle", "en": "Traditional jebba" },
+    "name": {
+      "ar": "جبة تقليدية",
+      "fr": "Jebba traditionnelle",
+      "en": "Traditional jebba"
+    },
     "price": 150,
-    "category": { "ar": "تقليدي", "fr": "Traditionnel", "en": "Traditional" },
+    "category": {
+      "ar": "تقليدي",
+      "fr": "Traditionnel",
+      "en": "Traditional"
+    },
     "sizes": "M,L,XL",
     "available": "yes",
-    "description": { "ar": "جبة بتطريز يدوي.", "fr": "Jebba brodée à la main.", "en": "Hand-embroidered jebba." },
+    "description": {
+      "ar": "جبة بتطريز يدوي.",
+      "fr": "Jebba brodée à la main.",
+      "en": "Hand-embroidered jebba."
+    },
     "images": ""
   },
   {
     "id": "tailored-skirt",
-    "name": { "ar": "تنورة مفصّلة", "fr": "Jupe sur mesure", "en": "Tailored skirt" },
+    "name": {
+      "ar": "تنورة مفصّلة",
+      "fr": "Jupe sur mesure",
+      "en": "Tailored skirt"
+    },
     "price": 75,
-    "category": { "ar": "تنانير", "fr": "Jupes", "en": "Skirts" },
+    "category": {
+      "ar": "تنانير",
+      "fr": "Jupes",
+      "en": "Skirts"
+    },
     "sizes": "36,38,40",
     "available": "no",
-    "description": { "ar": "تنورة تُفصّل على المقاس.", "fr": "Jupe confectionnée à votre taille.", "en": "Skirt tailored to your size." },
+    "description": {
+      "ar": "تنورة تُفصّل على المقاس.",
+      "fr": "Jupe confectionnée à votre taille.",
+      "en": "Skirt tailored to your size."
+    },
     "images": ""
   },
   {
     "id": "caftan-moderne",
-    "name": { "ar": "قفطان عصري", "fr": "Caftan Moderne", "en": "Caftan Moderne" },
+    "name": {
+      "ar": "قفطان عصري",
+      "fr": "Caftan Moderne",
+      "en": "Caftan Moderne"
+    },
     "price": 120,
-    "category": { "ar": "تقليدي", "fr": "Traditionnel", "en": "Traditional" },
+    "category": {
+      "ar": "تقليدي",
+      "fr": "Traditionnel",
+      "en": "Traditional"
+    },
     "sizes": "S,M,L",
     "available": "yes",
-    "description": { "ar": "قفطان بتصميم عصري.", "fr": "Caftan au design moderne.", "en": "Caftan with a modern design." },
+    "description": {
+      "ar": "قفطان بتصميم عصري.",
+      "fr": "Caftan au design moderne.",
+      "en": "Caftan with a modern design."
+    },
     "images": ""
+  },
+  {
+    "id": "item-0y5j",
+    "name": "هودي",
+    "price": 85,
+    "category": "هوديات",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "available": "yes",
+    "description": "",
+    "images": [
+      "images/img-mxrz0wtg1.jpg"
+    ]
   }
 ]
