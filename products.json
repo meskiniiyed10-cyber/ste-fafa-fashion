@@ -23,6 +23,14 @@
         "fr": "Jupes",
         "en": "Skirts"
       }
+    },
+    {
+      "id": "dress",
+      "name": {
+        "ar": "فستان",
+        "fr": "Robe",
+        "en": "Dress"
+      }
     }
   ],
   "products": [
