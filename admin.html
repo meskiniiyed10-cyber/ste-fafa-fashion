@@ -38,6 +38,7 @@ textarea{min-height:4.2rem;resize:vertical}
 .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-block-start:.4rem}
 .warn{background:var(--rose);border-inline-start:5px solid var(--red);padding:.7rem .9rem;margin-block-end:.8rem;border-radius:6px}
 .actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-block-start:1rem;align-items:center}
+.quick{background:var(--bg);border:1.5px dashed var(--line);border-radius:6px;padding:.4rem .9rem .8rem;margin-block-start:.6rem}
 .tstat{min-height:1.4em;margin:.3rem 0 0;font-size:.9rem;color:var(--thread)}
 .previews{display:flex;gap:.4rem;flex-wrap:wrap;margin-block-start:.4rem}
 .item{display:grid;grid-template-columns:64px 1fr;gap:.8rem;padding:.8rem 0;border-block-end:1.5px dashed var(--line)}
@@ -133,6 +134,16 @@ body.busy main{opacity:.55;pointer-events:none}
 
     <label for="catPick">التصنيف <span class="hint">(أضيفي أو عدّلي التصنيفات من الأعلى)</span></label>
     <select id="catPick"></select>
+    <button class="btn alt sm" id="qcToggle" type="button" style="margin-block-start:.5rem">＋ تصنيف جديد</button>
+    <div class="quick" id="quick" hidden>
+      <label for="qc_name">اسم التصنيف الجديد <span class="hint">(بأي لغة — يُترجم ويُحفظ تلقائياً)</span></label>
+      <input id="qc_name" autocomplete="off">
+      <p class="tstat" id="qc_stat" aria-live="polite"></p>
+      <div class="actions" style="margin-block-start:.4rem">
+        <button class="btn sm" id="qcAdd" type="button">إضافة وحفظ التصنيف</button>
+        <button class="btn alt sm" id="qcCancel" type="button">إلغاء</button>
+      </div>
+    </div>
 
     <label for="sizes">المقاسات <span class="hint">(افصلي بفاصلة)</span></label>
     <input id="sizes" dir="ltr" placeholder="S, M, L">
@@ -239,22 +250,137 @@ body.busy main{opacity:.55;pointer-events:none}
   }
   const setBusy = (b) => document.body.classList.toggle('busy', b);
 
-  // ---------- auto translation (ar / fr / en) ----------
-  async function translate(text, from, to) {
-    if (text.length <= 450) {
-      try {
-        const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`);
-        const d = await r.json();
-        const out = d && d.responseData && d.responseData.translatedText;
-        if (Number(d.responseStatus) === 200 && out && !/MYMEMORY WARNING|INVALID|QUERY LENGTH/i.test(out)) return out;
-      } catch (e) { /* try fallback */ }
+  // ---------- translation (ar / fr / en) ----------
+  // 1) shop glossary (exact)  2) Google Translate  3) MyMemory  4) glossary word-by-word.
+  // Results that are only the Arabic word spelled in Latin letters (e.g. Tannoura) are rejected.
+  // Add your own terms here: ['Arabic|variant|variant', 'Français', 'English'].
+  const DICT = [
+    ['فستان سهرة|فستان سواريه', 'Robe de soirée', 'Evening dress'],
+    ['فستان زفاف|فستان عرس', 'Robe de mariée', 'Wedding dress'],
+    ['فستان', 'Robe', 'Dress'], ['فساتين', 'Robes', 'Dresses'],
+    ['تنورة|تانورة|جوبة', 'Jupe', 'Skirt'], ['تنانير|تنورات', 'Jupes', 'Skirts'],
+    ['قفطان', 'Caftan', 'Kaftan'], ['قفاطين|قفطانات', 'Caftans', 'Kaftans'],
+    ['جبة', 'Djellaba', 'Robe'], ['جبب|جبات', 'Djellabas', 'Robes'],
+    ['هودي|هوودي', 'Hoodie', 'Hoodie'], ['هوديات', 'Hoodies', 'Hoodies'],
+    ['بلوزة', 'Blouse', 'Blouse'], ['بلايز|بلوزات', 'Blouses', 'Blouses'],
+    ['قميص', 'Chemise', 'Shirt'], ['قمصان', 'Chemises', 'Shirts'],
+    ['تيشرت|تي شيرت|تيشيرت', 'T-shirt', 'T-shirt'],
+    ['بنطلون|بنطال|سروال', 'Pantalon', 'Pants'], ['سراويل|بناطيل', 'Pantalons', 'Pants'],
+    ['جاكيت|سترة', 'Veste', 'Jacket'], ['معطف|مانطو|كبوط', 'Manteau', 'Coat'],
+    ['عباية|عباءة', 'Abaya', 'Abaya'], ['حجاب', 'Hijab', 'Hijab'], ['وشاح|شال|فولار', 'Foulard', 'Scarf'],
+    ['حقيبة|شنطة|صاك', 'Sac', 'Bag'], ['حقائب|شنط', 'Sacs', 'Bags'],
+    ['حذاء|صباط|سباط', 'Chaussure', 'Shoe'], ['أحذية|احذية', 'Chaussures', 'Shoes'],
+    ['كعب|كعب عالي', 'Talons', 'Heels'], ['طقم|مجموعة', 'Ensemble', 'Set'],
+    ['بدلة|كوستيم', 'Costume', 'Suit'], ['شورت', 'Short', 'Shorts'],
+    ['ملابس نسائية', 'Vêtements femme', "Women's clothing"], ['ملابس رجالية', 'Vêtements homme', "Men's clothing"],
+    ['ملابس أطفال|ملابس اطفال', 'Vêtements enfant', "Kids' clothing"], ['ملابس', 'Vêtements', 'Clothing'],
+    ['إكسسوارات|اكسسوارات', 'Accessoires', 'Accessories'], ['مجوهرات|حلي', 'Bijoux', 'Jewelry'],
+    ['نسائي|نسائية|نساء', 'Femme', "Women's"], ['رجالي|رجالية|رجال', 'Homme', "Men's"], ['أطفال|اطفال', 'Enfant', 'Kids'],
+    ['تقليدي|تقليدية|تراثي', 'Traditionnel', 'Traditional'], ['عصري|عصرية|حديث', 'Moderne', 'Modern'],
+    ['سهرة', 'Soirée', 'Evening'], ['زفاف|عرس', 'Mariage', 'Wedding'], ['جديد|جديدة', 'Nouveau', 'New'],
+    ['مطرز|مطرزة|تطريز', 'Brodé', 'Embroidered'], ['مفصل|مفصلة|على المقاس|تفصيل', 'Sur mesure', 'Tailored'],
+    ['متوفر', 'En stock', 'In stock'], ['غير متوفر', 'Rupture de stock', 'Out of stock'],
+    ['خياطة', 'Couture', 'Tailoring'], ['أزياء', 'Mode', 'Fashion']
+  ];
+  const hasAr = (x) => /[\u0600-\u06FF]/.test(x);
+  const nAr = (x) => x.replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
+  const nLa = (x) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’]/g, '').replace(/\s+/g, ' ').trim();
+  const norm = (x, l) => (l === 'ar' ? nAr(x) : nLa(x));
+  const ADJ = new Set(['تقليدي', 'عصري', 'جديد', 'مطرز', 'نسائي', 'رجالي', 'مفصل'].map(nAr));
+  const IDX = { ar: new Map(), fr: new Map(), en: new Map() };
+  DICT.forEach(([ar, fr, en]) => {
+    const al = ar.split('|');
+    const e = { ar: al[0], fr, en, adj: ADJ.has(nAr(al[0])) };
+    al.forEach((a) => { if (!IDX.ar.has(nAr(a))) IDX.ar.set(nAr(a), e); });
+    if (!IDX.fr.has(nLa(fr))) IDX.fr.set(nLa(fr), e);
+    if (!IDX.en.has(nLa(en))) IDX.en.set(nLa(en), e);
+  });
+  const keepCase = (text, from, out) => (from !== 'ar' && text[0] && text[0] === text[0].toLowerCase() && /[a-z]/i.test(text[0])
+    ? out.charAt(0).toLowerCase() + out.slice(1) : out);
+  function dictLookup(text, from, to) {
+    const e = IDX[from].get(norm(text, from));
+    return e ? keepCase(text, from, e[to]) : '';
+  }
+  // Word-by-word, only if every word is in the glossary.
+  function dictWords(text, from, to) {
+    const w = text.trim().split(/\s+/), found = [];
+    for (let i = 0; i < w.length;) {
+      let hit = null, n = 0;
+      for (let k = Math.min(3, w.length - i); k >= 1 && !hit; k--) { hit = IDX[from].get(norm(w.slice(i, i + k).join(' '), from)); n = k; }
+      if (!hit) return '';
+      found.push(hit); i += n;
     }
+    if (found.length > 1 && (from === 'en') !== (to === 'en')) {
+      const adj = found.filter((e) => e.adj), rest = found.filter((e) => !e.adj);
+      found.splice(0, found.length, ...(to === 'en' ? adj.concat(rest) : rest.concat(adj)));
+    }
+    return found.map((e) => e[to]).join(' ');
+  }
+  // Rough consonant skeleton, to detect "Arabic word written in Latin letters".
+  const AR_SK = { ب: 'b', ت: 't', ث: 't', ج: 'j', ح: 'h', خ: 'k', د: 'd', ذ: 'd', ر: 'r', ز: 'z', س: 's', ش: 's', ص: 's', ض: 'd', ط: 't', ظ: 'z', غ: 'g', ف: 'f', ق: 'k', ك: 'k', ل: 'l', م: 'm', ن: 'n' };
+  const skelAr = (x) => [...nAr(x).replace(/\s/g, '')].map((c) => AR_SK[c] || '').join('').replace(/(.)\1+/g, '$1');
+  const skelLa = (x) => nLa(x).replace(/[^a-z]/g, '').replace(/ph/g, 'f').replace(/th/g, 't').replace(/sh|ch/g, 's').replace(/kh/g, 'k')
+    .replace(/[cq]/g, 'k').replace(/[aeiouywh]/g, '').replace(/(.)\1+/g, '$1');
+  const translit = (src, out) => hasAr(src) && !hasAr(out) && !!skelLa(out) && skelLa(out) === skelAr(src);
+
+  async function viaGoogle(text, from, to) {
     const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&dt=t&q=${encodeURIComponent(text)}`);
-    if (!r.ok) throw new Error('translate');
+    if (!r.ok) throw new Error('google');
     const d = await r.json();
-    const out = d[0].map((x) => x[0]).join('');
-    if (!out) throw new Error('translate');
+    return { text: d[0].map((x) => x[0]).join(''), lang: d[2] };
+  }
+  async function viaMyMemory(text, from, to) {
+    const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`);
+    const d = await r.json();
+    const out = d && d.responseData && d.responseData.translatedText;
+    if (Number(d.responseStatus) !== 200 || !out || /MYMEMORY WARNING|INVALID|QUERY LENGTH/i.test(out)) throw new Error('mymemory');
+    return { text: out };
+  }
+  function chunks(t, max = 220) {
+    const out = []; let cur = '';
+    const push = (p) => { if (cur && (cur + ' ' + p).length > max) { out.push(cur); cur = p; } else cur = (cur + ' ' + p).trim(); };
+    (t.match(/[^.!?؟\n]+[.!?؟]*\s*/g) || [t]).forEach((p) => { p = p.trim(); if (!p) return; if (p.length <= max) push(p); else p.split(' ').forEach(push); });
+    if (cur) out.push(cur);
     return out;
+  }
+  const plausible = (out, to) => !!out && (to === 'ar' ? hasAr(out) : !hasAr(out));
+
+  async function translate(text, from, to) {
+    const hit = dictLookup(text, from, to);
+    if (hit) return { text: hit };
+    let doubtful = '';
+    for (const prov of [viaGoogle, viaMyMemory]) {
+      try {
+        const parts = [];
+        for (const c of chunks(text)) parts.push((await prov(c, from, to)).text);
+        const out = parts.join(' ').trim();
+        if (!plausible(out, to)) continue;
+        if (translit(text, out)) { doubtful = doubtful || out; continue; }
+        return { text: out };
+      } catch (e) { /* try the next service */ }
+    }
+    const w = dictWords(text, from, to);
+    if (w) return { text: w };
+    if (doubtful) return { text: doubtful, warn: true };
+    throw new Error('translate');
+  }
+
+  function detect(text) {
+    if (hasAr(text)) return 'ar';
+    const f = IDX.fr.has(nLa(text)), e = IDX.en.has(nLa(text));
+    return f ? 'fr' : e ? 'en' : '';
+  }
+  async function remoteLang(text) {
+    try { const r = await viaGoogle(text, 'auto', 'en'); return LANGS.includes(r.lang) ? r.lang : ''; } catch (e) { return ''; }
+  }
+  // text in any language -> {ar, fr, en}
+  async function translateAll(text) {
+    const src = detect(text) || (await remoteLang(text)) || 'fr';
+    const name = { [src]: text }; let warn = false;
+    await Promise.all(LANGS.filter((l) => l !== src).map(async (l) => {
+      try { const r = await translate(text, src, l); name[l] = r.text; if (r.warn) warn = true; } catch (e) { warn = true; }
+    }));
+    return { name, warn };
   }
 
   const auto = {};
@@ -275,25 +401,31 @@ body.busy main{opacity:.55;pointer-events:none}
     return s.src && val(g, s.src) ? s.src : LANGS.find((l) => val(g, l));
   }
   // force=false: fills only fields not typed by hand. force=true: overwrites the others.
+  // onlyEmpty=true: fills only empty fields (used before saving).
   async function run(g, force, onlyEmpty) {
     const s = auto[g];
     clearTimeout(s.timer);
-    const src = pickSrc(g);
-    if (!src) { tstat(g, ''); return true; }
-    const text = val(g, src);
-    const targets = LANGS.filter((l) => l !== src && (onlyEmpty ? !val(g, l) : (force || !s.manual.has(l))));
+    const typed = pickSrc(g);
+    if (!typed) { tstat(g, ''); return true; }
+    const text = val(g, typed);
+    const src = hasAr(text) ? 'ar' : typed; // Arabic letters always mean Arabic, whichever box they were typed in
+    const misfiled = src !== typed;
+    const targets = LANGS.filter((l) => l !== src && ((misfiled && l === typed) || (onlyEmpty ? !val(g, l) : (force || !s.manual.has(l)))));
     if (!targets.length) return true;
     const my = ++s.seq;
     tstat(g, 'جارٍ الترجمة تلقائياً…');
-    let failed = false;
+    let failed = false, warn = false;
     await Promise.all(targets.map(async (l) => {
       try {
-        const out = await translate(text, src, l);
-        if (my === s.seq) { $(`${g}_${l}`).value = out; if (force) s.manual.delete(l); }
+        const r = await translate(text, src, l);
+        if (my === s.seq) { $(`${g}_${l}`).value = r.text; if (force || misfiled) s.manual.delete(l); }
+        if (r.warn) warn = true;
       } catch (e) { failed = true; }
     }));
     if (my !== s.seq) return true;
-    tstat(g, failed ? 'تعذّرت الترجمة التلقائية لبعض اللغات. اكتبيها يدوياً أو أعيدي المحاولة.' : 'تمت الترجمة تلقائياً — راجعيها وعدّلي ما تريدين.');
+    tstat(g, failed ? 'تعذّرت الترجمة لبعض اللغات. اكتبيها يدوياً أو اضغطي «إعادة الترجمة».'
+      : warn ? 'راجعي الترجمة: قد تكون مجرد كتابة الكلمة بحروف لاتينية وليست ترجمة حقيقية.'
+      : 'تمت الترجمة تلقائياً — راجعيها وعدّلي ما تريدين.');
     return !failed;
   }
   const readLang = (g) => {
@@ -464,6 +596,26 @@ body.busy main{opacity:.55;pointer-events:none}
     if (!confirm(`حذف التصنيف «${label(c.name)}»؟${warn}`)) return;
     const products = st.products.map((p) => (p.category === c.id ? { ...p, category: '' } : p));
     if (await commit(products, `Delete category: ${label(c.name)}`, st.cats.filter((_, k) => k !== i)) && st.catEdit >= 0) resetCatForm();
+  }
+
+  // ---------- quick "new category" from the product form ----------
+  async function quickAdd() {
+    const text = $('qc_name').value.trim();
+    if (!text) { $('qc_stat').textContent = 'اكتبي اسم التصنيف.'; return; }
+    setBusy(true);
+    $('qc_stat').textContent = 'جارٍ الترجمة تلقائياً…';
+    const { name, warn } = await translateAll(text);
+    setBusy(false);
+    const keys = Object.entries(name).map(([l, v]) => norm(v, l));
+    const dup = st.cats.find((c) => Object.entries(c.name || {}).some(([l, v]) => keys.includes(norm(String(v), l))));
+    if (dup) { $('catPick').value = dup.id; $('qc_stat').textContent = ''; $('quick').hidden = true; $('qc_name').value = ''; toast('هذا التصنيف موجود، تم اختياره.'); return; }
+    let id = slugify(name.en || name.fr || '') || 'cat';
+    if (st.cats.some((c) => c.id === id)) id += '-' + Date.now().toString(36).slice(-4);
+    if (await commit(st.products, `Add category: ${label(name)}`, st.cats.concat({ id, name }))) {
+      $('catPick').value = id;
+      $('qc_name').value = ''; $('qc_stat').textContent = ''; $('quick').hidden = true;
+      if (warn) toast('تمت الإضافة، لكن راجعي ترجمة التصنيف من قسم التصنيفات.', true);
+    } else $('qc_stat').textContent = '';
   }
 
   // ---------- product form ----------
@@ -658,6 +810,10 @@ body.busy main{opacity:.55;pointer-events:none}
     if (!LANGS.some((l) => val(g, l))) { tstat(g, 'اكتبي النص بلغة واحدة أولاً.'); return; }
     await run(g, true);
   }));
+  $('qcToggle').addEventListener('click', () => { $('quick').hidden = !$('quick').hidden; if (!$('quick').hidden) $('qc_name').focus(); });
+  $('qcCancel').addEventListener('click', () => { $('quick').hidden = true; $('qc_name').value = ''; $('qc_stat').textContent = ''; });
+  $('qcAdd').addEventListener('click', quickAdd);
+  $('qc_name').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); quickAdd(); } });
   $('form').addEventListener('submit', onSubmit);
   $('catForm').addEventListener('submit', onCatSubmit);
   $('cancel').addEventListener('click', resetForm);
