@@ -105,6 +105,31 @@
         "en": "Caftan with a modern design."
       },
       "images": ""
+    },
+    {
+      "id": "hoodie",
+      "name": {
+        "ar": "هودي",
+        "fr": "Hoodie",
+        "en": "Hoodie"
+      },
+      "price": 58,
+      "category": "",
+      "sizes": [
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "available": "yes",
+      "description": {
+        "ar": "منذ",
+        "fr": "depuis",
+        "en": "Since"
+      },
+      "images": [
+        "images/hoodie-mxs0ubre2.jpg"
+      ]
     }
   ]
 }
