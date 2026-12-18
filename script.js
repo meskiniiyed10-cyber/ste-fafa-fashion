@@ -1,304 +1,205 @@
-(() => {
-  'use strict';
+/* ===== الإعدادات: عدّلي هذه القيم فقط ===== */
+const CONFIG = {
+  whatsapp: "21698229021",          // رقم واتساب بالصيغة الدولية بدون + أو أصفار
+  phone: "+21698229021",
+  currency: { ar: "د.ت", fr: "TND", en: "TND" },
+  salon: { ar: "سنتر زهرة هاجر كوافورا", fr: "Centre Zohra Hajer", en: "Zohra Hajer Beauty Center" },
+  dataFile: "products.json"
+};
 
-  const PHONE = '21698229021';
-  const LANGS = ['ar', 'fr', 'en'];
+const T = {
+  ar: { dir: "rtl", all: "الكل", products: "المنتجات", hair: "خدمات الشعر", nails: "خدمات الأظافر", offers: "العروض",
+    navAbout: "عن السنتر", navCatalog: "المتجر والخدمات", navContact: "تواصلي معنا",
+    heroT: "الجمال. الثقة. أنتِ.", heroS: "عناية بالبشرة والشعر والأظافر ومنتجات تجميل مختارة، في مكان واحد يليق بكِ.",
+    book: "احجزي الآن", seeOffers: "شاهدي العروض", tag: "الجمال. الثقة. أنتِ.",
+    aboutT: "سنتر زهرة هاجر كوافورا", aboutP: "مركز تجميل متكامل نهتم فيه بكل تفصيل، من قصّة الشعر إلى لمسة الأظافر الأخيرة، لتخرجي بإطلالة تشبهكِ وتمنحكِ الثقة.",
+    qT: "جودة", qP: "منتجات وخامات مختارة بعناية لنتيجة تدوم.", hT: "نظافة", hP: "أدوات معقّمة ومكان مرتّب لراحتكِ وطمأنينتكِ.", xT: "خبرة", xP: "فريق متمرّس في الشعر والأظافر والعناية بالبشرة.",
+    shopT: "المتجر والخدمات", order: "اطلبي", reserve: "احجزي", orderNow: "اطلبي عبر واتساب", reserveNow: "احجزي عبر واتساب", call: "اتصال هاتفي",
+    soldout: "نفد", unavail: "غير متاح حالياً", inStock: "متوفر", until: "ينتهي في", empty: "لا توجد عناصر في هذا القسم.",
+    loadErr: "تعذّر تحميل البيانات.", h: "س", min: "د", off: "خصم", close: "إغلاق",
+    type: { product: "منتج", service: "خدمة", offer: "عرض" },
+    lbl: { price: "السعر", dur: "المدة", st: "الحالة", until: "صالح حتى" },
+    msg: { product: "مرحباً، أريد طلب المنتج: ", service: "مرحباً، أريد حجز الخدمة: ", offer: "مرحباً، أريد حجز العرض: ", price: "السعر", dur: "المدة", hello: "مرحباً، أريد الاستفسار عن خدماتكم." } },
+  fr: { dir: "ltr", all: "Tout", products: "Produits", hair: "Cheveux", nails: "Ongles", offers: "Offres",
+    navAbout: "À propos", navCatalog: "Boutique & services", navContact: "Contact",
+    heroT: "Beauté. Confiance. Vous.", heroS: "Soins, coiffure, ongles et produits de beauté choisis, dans un lieu à votre image.",
+    book: "Réserver", seeOffers: "Voir les offres", tag: "Beauté. Confiance. Vous.",
+    aboutT: "Centre Zohra Hajer", aboutP: "Un centre de beauté complet où chaque détail compte, de la coupe au dernier geste sur vos ongles, pour une allure qui vous ressemble.",
+    qT: "Qualité", qP: "Produits et matériaux choisis avec soin pour un résultat qui dure.", hT: "Propreté", hP: "Outils stérilisés et espace soigné pour votre confort.", xT: "Expérience", xP: "Une équipe aguerrie en coiffure, ongles et soins du visage.",
+    shopT: "Boutique & services", order: "Commander", reserve: "Réserver", orderNow: "Commander sur WhatsApp", reserveNow: "Réserver sur WhatsApp", call: "Appeler",
+    soldout: "Épuisé", unavail: "Indisponible", inStock: "En stock", until: "Jusqu’au", empty: "Aucun élément dans cette section.",
+    loadErr: "Impossible de charger les données.", h: "h", min: "min", off: "remise", close: "Fermer",
+    type: { product: "Produit", service: "Service", offer: "Offre" },
+    lbl: { price: "Prix", dur: "Durée", st: "Statut", until: "Valable jusqu’au" },
+    msg: { product: "Bonjour, je souhaite commander : ", service: "Bonjour, je souhaite réserver : ", offer: "Bonjour, je souhaite réserver l’offre : ", price: "Prix", dur: "Durée", hello: "Bonjour, je souhaite des renseignements." } },
+  en: { dir: "ltr", all: "All", products: "Products", hair: "Hair", nails: "Nails", offers: "Offers",
+    navAbout: "About", navCatalog: "Shop & services", navContact: "Contact",
+    heroT: "Beauty. Confidence. You.", heroS: "Skin, hair and nail care with a curated beauty shop, all in one place made for you.",
+    book: "Book now", seeOffers: "See offers", tag: "Beauty. Confidence. You.",
+    aboutT: "Zohra Hajer Beauty Center", aboutP: "A full beauty centre where every detail counts, from the cut to the final touch on your nails, for a look that feels like you.",
+    qT: "Quality", qP: "Products and materials chosen with care for results that last.", hT: "Cleanliness", hP: "Sterilised tools and a tidy space for your comfort.", xT: "Experience", xP "A seasoned team in hair, nails and skincare.",
+    shopT: "Shop & services", order: "Order", reserve: "Book", orderNow: "Order on WhatsApp", reserveNow: "Book on WhatsApp", call: "Call us",
+    soldout: "Sold out", unavail: "Unavailable", inStock: "In stock", until: "Until", empty: "Nothing in this section yet.",
+    loadErr: "Could not load the data.", h: "h", min: "min", off: "off", close: "Close",
+    type: { product: "Product", service: "Service", offer: "Offer" },
+    lbl: { price: "Price", dur: "Duration", st: "Status", until: "Valid until" },
+    msg: { product: "Hello, I’d like to order: ", service: "Hello, I’d like to book: ", offer: "Hello, I’d like to book the offer: ", price: "Price", dur: "Duration", hello: "Hello, I’d like some information." } }
+};
 
-  const I18N = {
-    ar: {
-      title: 'أزياء وخياطة على ذوقك',
-      intro: 'اختاري القطعة والمقاس، وأرسلي طلبك عبر واتساب.',
-      browse: 'شاهدي المنتجات', contact: 'تواصلي معنا',
-      search: 'ابحثي عن قطعة',
-      allCats: 'كل التصنيفات',
-      all: 'الكل', available: 'متوفر', soldout: 'غير متوفر',
-      size: 'المقاس', qty: 'الكمية', order: 'اطلب عبر WhatsApp',
-      empty: 'لا توجد قطع مطابقة. غيّري البحث أو الفلتر.',
-      loading: 'جارٍ تحميل المنتجات…',
-      error: 'تعذّر تحميل المنتجات. حاولي مرة أخرى لاحقاً.',
-      address: 'حي الرياض، 5000 المنستير',
-      currency: 'د.ت', close: 'إغلاق',
-      hello: 'مرحباً، أريد طلب:', product: 'المنتج', price: 'السعر'
-    },
-    fr: {
-      title: 'Mode et couture à votre choix',
-      intro: 'Choisissez une pièce et une taille, puis envoyez votre commande sur WhatsApp.',
-      browse: 'Voir les produits', contact: 'Nous contacter',
-      search: 'Rechercher une pièce',
-      allCats: 'Toutes les catégories',
-      all: 'Tout', available: 'Disponible', soldout: 'Épuisé',
-      size: 'Taille', qty: 'Quantité', order: 'Commander via WhatsApp',
-      empty: 'Aucune pièce trouvée. Essayez une autre recherche ou un autre filtre.',
-      loading: 'Chargement des produits…',
-      error: 'Impossible de charger les produits. Réessayez plus tard.',
-      address: 'Cité Erriadh, 5000 Monastir',
-      currency: 'DT', close: 'Fermer',
-      hello: 'Bonjour, je souhaite commander :', product: 'Produit', price: 'Prix'
-    },
-    en: {
-      title: 'Clothing and tailoring, made your way',
-      intro: 'Pick a piece and a size, then send your order on WhatsApp.',
-      browse: 'Browse products', contact: 'Contact us',
-      search: 'Search for a piece',
-      allCats: 'All categories',
-      all: 'All', available: 'Available', soldout: 'Sold out',
-      size: 'Size', qty: 'Quantity', order: 'Order via WhatsApp',
-      empty: 'No matching pieces. Try another search or filter.',
-      loading: 'Loading products…',
-      error: 'Could not load products. Please try again later.',
-      address: 'Cité Erriadh, 5000 Monastir',
-      currency: 'TND', close: 'Close',
-      hello: 'Hello, I would like to order:', product: 'Product', price: 'Price'
-    }
-  };
+let DATA = [], lang = "ar", tab = "all", chip = "*", lastFocus = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const L = o => (o && (o[lang] || o.fr || o.en || o.ar)) || "";
+const money = n => `${Number(n).toLocaleString(lang === "ar" ? "ar-TN-u-nu-latn" : lang)} ${CONFIG.currency[lang]}`;
+const section = i => i.section || (i.type === "product" ? "products" : "hair");
+const dur = m => { const t = T[lang]; return m >= 60 ? `${Math.floor(m / 60)}${t.h}${m % 60 ? String(m % 60).padStart(2, "0") : ""}` : `${m} ${t.min}`; };
+const wa = text => `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(text)}`;
+const orderText = i => { const m = T[lang].msg; return `${m[i.type] || m.product}${L(i.name)}\n${m.price}: ${money(i.price)}${i.duration ? `\n${m.dur}: ${dur(i.duration)}` : ""}`; };
 
-  const PLACEHOLDER = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">' +
-    '<rect width="400" height="500" fill="#ead9d6"/>' +
-    '<g fill="none" stroke="#1d363a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">' +
-    '<path d="M200 230v-22a24 24 0 1 0-24-24"/>' +
-    '<path d="M200 230L90 310a14 14 0 0 0 8 26h204a14 14 0 0 0 8-26z"/></g></svg>'
-  );
+/* ---- الظهور التدريجي ---- */
+const io = "IntersectionObserver" in window
+  ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 })
+  : null;
+function reveal() { document.querySelectorAll(".rv:not(.in)").forEach(e => io ? io.observe(e) : e.classList.add("in")); }
 
-  const $ = (id) => document.getElementById(id);
-  const state = {
-    lang: 'ar', products: [], cats: [], loading: true, error: false,
-    q: '', cat: '', avail: 'all',
-    current: null, size: '', qty: 1, imgIdx: 0, trigger: null
-  };
-  const t = () => I18N[state.lang];
+/* ---- اللغة ---- */
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem("lang", l); } catch (e) {}
+  const t = T[l];
+  document.documentElement.lang = l;
+  document.documentElement.dir = t.dir;
+  document.title = CONFIG.salon[l];
+  document.querySelectorAll("img.logo,.logo-fb").forEach(i => i.tagName === "IMG" ? i.alt = CONFIG.salon[l] : i.setAttribute("aria-label", CONFIG.salon[l]));
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = t[e.dataset.t]);
+  document.querySelectorAll(".langs button").forEach(b => b.classList.toggle("on", b.dataset.l === l));
+  $("#salonName").textContent = $("#footName").textContent = CONFIG.salon[l];
+  $("#heroBook").href = $("#fab").href = $("#footWa").href = wa(t.msg.hello);
+  $("#footPhone").textContent = CONFIG.phone;
+  $("#footPhone").href = "tel:" + CONFIG.phone;
+  $("#drX").setAttribute("aria-label", t.close);
+  closeDr();
+  render();
+}
 
-  // ---------- helpers ----------
-  const el = (tag, props = {}, ...kids) => {
-    const n = document.createElement(tag);
-    for (const [k, v] of Object.entries(props)) {
-      if (k === 'class') n.className = v;
-      else if (k === 'text') n.textContent = v;
-      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
-      else n.setAttribute(k, v);
-    }
-    kids.forEach((c) => c && n.append(c));
-    return n;
-  };
+/* ---- العرض ---- */
+function render() {
+  const t = T[lang], today = new Date().toISOString().slice(0, 10);
+  const live = DATA.filter(i => !(i.validUntil && i.validUntil < today));
 
-  const loc = (v) => {
-    if (v == null) return '';
-    if (typeof v === 'object') return v[state.lang] || v.en || v.fr || v.ar || '';
-    return String(v);
-  };
-  const allLangs = (v) => (v && typeof v === 'object' ? Object.values(v).join(' ') : String(v ?? ''));
-  const fold = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-  const toBool = (v) => v === true || /^(yes|true|1|oui|نعم)$/i.test(String(v).trim());
-  const keyOf = (v) => (v && typeof v === 'object' ? (v.en || v.fr || v.ar || '') : String(v ?? '')).trim();
+  $("#tabs").innerHTML = ["all", "products", "hair", "nails"].map(k =>
+    `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? "on" : ""}" data-tab="${k}">${t[k]}</button>`).join("");
 
-  function fixUrl(u) {
-    u = String(u).trim();
-    if (!u) return '';
-    if (/(drive|docs)\.google\.com/.test(u)) {
-      const m = u.match(/\/d\/([\w-]+)/) || u.match(/[?&]id=([\w-]+)/);
-      if (m) return `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1200`;
-    }
-    return u;
+  let list = live.filter(i => tab === "all" || section(i) === tab);
+  const key = i => i.category && (i.category.fr || i.category.en || i.category.ar);
+  const cats = [...new Map(list.filter(key).map(i => [key(i), L(i.category)]))];
+  const hasOffer = list.some(i => i.type === "offer");
+  if (chip !== "*" && chip !== "@offer" && !cats.some(c => c[0] === chip)) chip = "*";
+  if (chip === "@offer" && !hasOffer) chip = "*";
+  $("#chips").innerHTML = [["*", t.all], ...(hasOffer ? [["@offer", t.offers]] : []), ...cats]
+    .map(([k, v]) => `<button class="${chip === k ? "on" : ""}" data-chip="${esc(k)}">${esc(v)}</button>`).join("");
+
+  if (chip === "@offer") list = list.filter(i => i.type === "offer");
+  else if (chip !== "*") list = list.filter(i => key(i) === chip);
+  list.sort((a, b) => (b.type === "offer") - (a.type === "offer"));
+
+  $("#grid").innerHTML = list.length ? list.map(card).join("") : `<p class="empty">${t.empty}</p>`;
+  reveal();
+}
+
+function pieces(i) {
+  const t = T[lang], name = L(i.name), ok = i.available !== false;
+  const img = i.images && i.images[0] ? `<img src="${esc(i.images[0])}" alt="${esc(name)}" loading="lazy">` : esc(name.charAt(0));
+  const pct = i.oldPrice && i.oldPrice > i.price ? Math.round((1 - i.price / i.oldPrice) * 100) : 0;
+  const badge = i.type === "offer" ? `<span class="bd">${pct ? `-${pct}% ${t.off}` : t.type.offer}</span>` : "";
+  const status = i.type === "product"
+    ? (ok ? `<span class="ok">${t.inStock}</span>` : `<span class="no">${t.soldout}</span>`)
+    : (ok ? "" : `<span class="no">${t.unavail}</span>`);
+  return { t, name, ok, pic: `<div class="pic">${img}${badge}<span class="tp">${t.type[i.type] || ""}</span></div>`, status };
+}
+
+function card(i, k) {
+  const { t, name, ok, pic, status } = pieces(i);
+  const meta = [i.duration ? `<span>⏱ ${dur(i.duration)}</span>` : "", i.validUntil ? `<span>${t.until} ${esc(i.validUntil)}</span>` : "", status].join("");
+  return `<article class="card rv ${i.type}" style="--d:${(k % 4) * 70}ms" data-id="${esc(i.id)}" tabindex="0" aria-label="${esc(name)}">
+    ${pic}
+    <div class="body">
+      <span class="cat">${esc(L(i.category))}</span>
+      <h3>${esc(name)}</h3>
+      <p class="desc">${esc(L(i.description))}</p>
+      <div class="meta">${meta}</div>
+      <div class="row">
+        <span class="price">${money(i.price)}${i.oldPrice ? `<s>${money(i.oldPrice)}</s>` : ""}</span>
+        <a class="btn" target="_blank" rel="noopener" ${ok ? `href="${wa(orderText(i))}"` : 'aria-disabled="true"'}>${i.type === "product" ? t.order : t.reserve}</a>
+      </div>
+    </div>
+  </article>`;
+}
+
+/* ---- نافذة المعاينة والحجز ---- */
+function openDr(id) {
+  const i = DATA.find(x => x.id === id); if (!i) return;
+  const { t, name, ok, pic, status } = pieces(i);
+  const rows = [
+    `<dt>${t.lbl.price}</dt><dd class="price">${money(i.price)}${i.oldPrice ? `<s>${money(i.oldPrice)}</s>` : ""}</dd>`,
+    i.duration ? `<dt>${t.lbl.dur}</dt><dd>${dur(i.duration)}</dd>` : "",
+    status ? `<dt>${t.lbl.st}</dt><dd>${status}</dd>` : "",
+    i.validUntil ? `<dt>${t.lbl.until}</dt><dd>${esc(i.validUntil)}</dd>` : ""
+  ].join("");
+  $("#drB").innerHTML = `${pic}<div class="dd">
+    <span class="cat">${esc(L(i.category))}</span>
+    <h2 id="drT">${esc(name)}</h2>
+    <p>${esc(L(i.description))}</p>
+    <dl class="dl">${rows}</dl>
+    <div class="dbtn">
+      <a class="btn" target="_blank" rel="noopener" ${ok ? `href="${wa(orderText(i))}"` : 'aria-disabled="true"'}>${i.type === "product" ? t.orderNow : t.reserveNow}</a>
+      <a class="btn ghost" style="color:var(--gold);border-color:var(--gold)" href="tel:${CONFIG.phone}">${t.call}</a>
+    </div></div>`;
+  lastFocus = document.activeElement;
+  $("#ov").classList.add("open"); $("#dr").classList.add("open");
+  document.body.style.overflow = "hidden";
+  $("#drX").focus();
+}
+function closeDr() {
+  if (!$("#dr").classList.contains("open")) return;
+  $("#ov").classList.remove("open"); $("#dr").classList.remove("open");
+  document.body.style.overflow = "";
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+
+/* ---- الأحداث ---- */
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b) {
+    if (b.dataset.l) return setLang(b.dataset.l);
+    if (b.dataset.tab) { tab = b.dataset.tab; chip = "*"; return render(); }
+    if (b.dataset.chip) { chip = b.dataset.chip; return render(); }
+    if (b.id === "seeOffers") { tab = "all"; chip = "@offer"; render(); return $("#catalog").scrollIntoView(); }
+    if (b.id === "drX") return closeDr();
   }
+  if (e.target.id === "ov") return closeDr();
+  const c = e.target.closest(".card");
+  if (c && !e.target.closest("a")) openDr(c.dataset.id);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeDr();
+  else if (e.key === "Enter" && e.target.classList && e.target.classList.contains("card")) openDr(e.target.dataset.id);
+});
+addEventListener("scroll", () => $("#top").classList.toggle("sc", scrollY > 40), { passive: true });
 
-  // Categories: data.categories = [{id, name:{ar,fr,en}}]; product.category = category id.
-  // Old-style products (category as {ar,fr,en} object or text) still work.
-  function build(d) {
-    const list = Array.isArray(d) ? d : d.products || [];
-    const cats = (!Array.isArray(d) && Array.isArray(d.categories) ? d.categories : [])
-      .map((c) => ({ id: String(c.id), name: c.name }));
-    const byId = new Map(cats.map((c) => [c.id, c]));
-    const products = list.map((p, i) => {
-      let cid = '';
-      if (p.category) {
-        const k = keyOf(p.category);
-        if (typeof p.category === 'string' && byId.has(k)) cid = k;
-        else if (k) {
-          cid = k;
-          if (!byId.has(k)) { const c = { id: k, name: p.category }; cats.push(c); byId.set(k, c); }
-        }
-      }
-      const imgs = (Array.isArray(p.images) ? p.images : String(p.images ?? p.image ?? '').split('|'))
-        .map(fixUrl).filter(Boolean);
-      const sizes = (Array.isArray(p.sizes) ? p.sizes : String(p.sizes ?? '').split(','))
-        .map((s) => String(s).trim()).filter(Boolean);
-      return {
-        id: p.id ?? `p${i}`, name: p.name, description: p.description, cat: cid,
-        price: p.price, sizes, images: imgs.length ? imgs : [PLACEHOLDER], available: toBool(p.available)
-      };
-    });
-    state.cats = cats; state.products = products;
-  }
-
-  const catOf = (p) => state.cats.find((c) => c.id === p.cat);
-  const catName = (p) => { const c = catOf(p); return c ? loc(c.name) : ''; };
-  const priceText = (p) => `${p.price} ${t().currency}`;
-
-  function safeImg(img, src) {
-    img.addEventListener('error', () => { if (img.src !== PLACEHOLDER) img.src = PLACEHOLDER; });
-    img.src = src;
-    return img;
-  }
-
-  // ---------- static text ----------
-  function applyStatic() {
-    document.querySelectorAll('[data-i18n]').forEach((n) => { n.textContent = t()[n.dataset.i18n]; });
-    document.querySelectorAll('[data-i18n-placeholder]').forEach((n) => { n.placeholder = t()[n.dataset.i18nPlaceholder]; });
-    document.querySelectorAll('[data-i18n-label]').forEach((n) => { n.setAttribute('aria-label', t()[n.dataset.i18nLabel]); });
-    document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)));
-  }
-
-  function renderFilters() {
-    const avail = $('avail');
-    avail.replaceChildren(
-      el('option', { value: 'all', text: t().all }),
-      el('option', { value: 'yes', text: t().available }),
-      el('option', { value: 'no', text: t().soldout }));
-    avail.value = state.avail;
-    avail.setAttribute('aria-label', `${t().available} / ${t().soldout}`);
-
-    const used = state.cats.filter((c) => state.products.some((p) => p.cat === c.id));
-    if (state.cat && !used.some((c) => c.id === state.cat)) state.cat = '';
-    const chip = (id, text) => el('button', { type: 'button', 'aria-pressed': String(state.cat === id), text,
-      onclick: () => { state.cat = id; renderFilters(); render(); } });
-    $('cats').hidden = !used.length;
-    $('cats').replaceChildren(chip('', t().allCats), ...used.map((c) => chip(c.id, loc(c.name))));
-  }
-
-  // ---------- grid ----------
-  function card(p) {
-    const b = el('button', { type: 'button', class: 'card' + (p.available ? '' : ' out') });
-    b.append(safeImg(el('img', { alt: '', loading: 'lazy' }), p.images[0]));
-    if (!p.available) b.append(el('span', { class: 'badge', text: t().soldout }));
-    const cn = catName(p);
-    if (cn) b.append(el('span', { class: 'cat', text: cn }));
-    b.append(el('h3', { text: loc(p.name) }), el('p', { class: 'price', text: priceText(p) }));
-    b.addEventListener('click', () => openModal(p, b));
-    return b;
-  }
-
-  function render() {
-    const q = fold(state.q.trim());
-    const list = state.products.filter((p) => {
-      if (state.cat && p.cat !== state.cat) return false;
-      if (state.avail === 'yes' && !p.available) return false;
-      if (state.avail === 'no' && p.available) return false;
-      if (!q) return true;
-      const c = catOf(p);
-      return fold(`${allLangs(p.name)} ${c ? allLangs(c.name) : ''} ${allLangs(p.description)}`).includes(q);
-    });
-    $('grid').replaceChildren(...list.map(card));
-    $('status').textContent = state.loading ? t().loading : state.error ? t().error : list.length ? '' : t().empty;
-  }
-
-  // ---------- modal ----------
-  function orderLink() {
-    const p = state.current;
-    const lines = [t().hello, `${t().product}: ${loc(p.name)}`];
-    if (state.size) lines.push(`${t().size}: ${state.size}`);
-    lines.push(`${t().qty}: ${state.qty}`, `${t().price}: ${priceText(p)}`);
-    return `https://wa.me/${PHONE}?text=${encodeURIComponent(lines.join('\n'))}`;
-  }
-
-  function renderModal() {
-    const p = state.current;
-    if (!p) return;
-    $('m-name').textContent = loc(p.name);
-    $('m-cat').textContent = catName(p);
-    $('m-price').textContent = priceText(p);
-    $('m-desc').textContent = loc(p.description);
-    const main = $('m-img');
-    main.alt = loc(p.name);
-    safeImg(main, p.images[state.imgIdx] || PLACEHOLDER);
-
-    $('m-thumbs').replaceChildren(...(p.images.length > 1 ? p.images.map((src, i) => {
-      const b = el('button', { type: 'button', 'aria-label': `${i + 1}` });
-      if (i === state.imgIdx) b.setAttribute('aria-current', 'true');
-      b.append(safeImg(el('img', { alt: '' }), src));
-      b.addEventListener('click', () => { state.imgIdx = i; renderModal(); });
-      return b;
-    }) : []));
-
-    $('m-soldout').hidden = p.available;
-    $('m-soldout').textContent = t().soldout;
-
-    $('m-size-box').hidden = !p.sizes.length;
-    $('m-sizes').setAttribute('role', 'radiogroup');
-    $('m-sizes').replaceChildren(...p.sizes.map((s) => {
-      const b = el('button', { type: 'button', role: 'radio', 'aria-checked': String(s === state.size), text: s });
-      b.addEventListener('click', () => { state.size = s; renderModal(); });
-      return b;
-    }));
-
-    $('q-val').textContent = state.qty;
-    const a = $('m-order');
-    if (p.available) {
-      a.href = orderLink();
-      a.classList.remove('disabled');
-      a.removeAttribute('aria-disabled');
-      a.removeAttribute('tabindex');
-    } else {
-      a.removeAttribute('href');
-      a.classList.add('disabled');
-      a.setAttribute('aria-disabled', 'true');
-      a.setAttribute('tabindex', '-1');
-    }
-  }
-
-  function openModal(p, trigger) {
-    state.current = p; state.trigger = trigger;
-    state.size = p.sizes[0] || ''; state.qty = 1; state.imgIdx = 0;
-    renderModal();
-    $('modal').hidden = false;
-    document.body.classList.add('lock');
-    $('m-close').focus();
-  }
-
-  function closeModal() {
-    $('modal').hidden = true;
-    document.body.classList.remove('lock');
-    state.current = null;
-    if (state.trigger) state.trigger.focus();
-  }
-
-  // ---------- language ----------
-  function setLang(l) {
-    if (!LANGS.includes(l)) l = 'ar';
-    state.lang = l;
-    try { localStorage.setItem('lang', l); } catch (e) { /* storage unavailable */ }
-    document.documentElement.lang = l;
-    document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
-    applyStatic();
-    renderFilters();
+(async function init() {
+  let l = "ar";
+  try { l = localStorage.getItem("lang") || ""; } catch (e) {}
+  if (!T[l]) l = (navigator.language || "ar").slice(0, 2);
+  if (!T[l]) l = "ar";
+  setLang(l);
+  reveal();
+  try {
+    const r = await fetch(CONFIG.dataFile + "?v=" + Date.now());
+    if (!r.ok) throw 0;
+    DATA = await r.json();
     render();
-    renderModal();
+  } catch (e) {
+    $("#grid").innerHTML = `<p class="empty">${T[lang].loadErr}</p>`;
   }
-
-  // ---------- init ----------
-  async function load() {
-    try {
-      const r = await fetch('products.json', { cache: 'no-cache' });
-      if (!r.ok) throw new Error(r.status);
-      build(await r.json());
-    } catch (e) {
-      state.error = true;
-    }
-    state.loading = false;
-    renderFilters();
-    render();
-  }
-
-  document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.lang)));
-  $('q').addEventListener('input', (e) => { state.q = e.target.value; render(); });
-  $('avail').addEventListener('change', (e) => { state.avail = e.target.value; render(); });
-  $('m-close').addEventListener('click', closeModal);
-  $('modal').addEventListener('click', (e) => { if (e.target === $('modal')) closeModal(); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
-  $('q-minus').addEventListener('click', () => { state.qty = Math.max(1, state.qty - 1); renderModal(); });
-  $('q-plus').addEventListener('click', () => { state.qty = Math.min(20, state.qty + 1); renderModal(); });
-
-  let saved = 'ar';
-  try { saved = localStorage.getItem('lang') || 'ar'; } catch (e) { /* ignore */ }
-  setLang(saved);
-  load();
 })();
