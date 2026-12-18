@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const PHONE = '21625822419';
+  const PHONE = '21698229021';
   const LANGS = ['ar', 'fr', 'en'];
 
   const I18N = {
